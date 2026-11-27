@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pandas Drills</title>
+<meta name="theme-color" content="#0b4f8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pandas Drills">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/* VOICE: calm, focused coach – short, plain sentences, no hype
+   IDEA: a pocket lab notebook – one exercise per page, ruled and annotated
+   PICTURE: the live exercise card itself; on home, the streak strip and topic mastery bars
+   COLOUR and TYPE: white, ink, prussian blue for right, carmine for wrong; Iowan Old Style + system mono (offline-safe)
+   LAYOUT: single 640px column, thumb-reachable action bar at the bottom of each exercise */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mut:light-dark(#5b6472,#9aa3b2);
+--line:light-dark(#e3e6ec,#262b35);--card:light-dark(#f5f7fa,#161a22);
+--pr:light-dark(#0b4f8a,#79b4ec);--prbg:light-dark(#e7f0f9,#132a40);
+--cr:light-dark(#c1121f,#ff7a7a);--crbg:light-dark(#fbebec,#3a171b);
+--code:light-dark(#f1f3f7,#1b2029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-area-inset-left))}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:6px 0 4px;font-weight:600;text-wrap:balance}
+h2{font-size:20px;margin:28px 0 10px;font-weight:600}
+.mut{color:var(--mut);font-size:14px}
+code,pre,.tok,.mono,input.fill{font-family:ui-monospace,Menlo,"SF Mono",Consolas,monospace}
+pre{background:var(--code);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.5;overflow-x:auto;white-space:pre}
+code{background:var(--code);padding:1px 5px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+pre code{background:none;padding:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--pr);color:#fff;font-size:17px;font-weight:600}
+:root .btn{color:light-dark(#fff,#0f1217)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--pr);border:1.5px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+/* home */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:18px 0 14px}
+.big{font-size:clamp(54px,16vw,76px);line-height:1;font-weight:600;color:var(--pr)}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:8px;padding:3px}
+.strip i{display:block;aspect-ratio:1;border-radius:4px;background:var(--line)}
+.strip i.on{background:var(--pr)}.strip i.part{background:color-mix(in srgb,var(--pr) 40%,var(--line))}
+.strip i.today{outline:2px solid var(--ink);outline-offset:1px}
+.lens{display:flex;gap:8px;margin:14px 0}
+.lens button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:none;font-size:15px}
+.lens button[aria-pressed=true]{border-color:var(--pr);color:var(--pr);font-weight:600}
+.topics{list-style:none;padding:0;margin:0}
+.topics li button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;min-height:44px}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--pr);border-radius:3px}
+.pct{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;white-space:nowrap}
+.foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;padding:10px 0}
+/* session */
+.top{display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+.x{width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:var(--mut)}
+.prog{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.prog b{display:block;height:100%;background:var(--pr);transition:width .3s}
+.count{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;font-size:13px;color:var(--pr);border:1px solid currentColor;border-radius:99px;padding:2px 10px;margin:8px 0 2px}
+.q{font-size:19px;line-height:1.4;margin:8px 0;font-weight:600;text-wrap:pretty}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:52px;font-size:15px}
+.opt code{background:none;padding:0;font-size:14px}
+.opt[aria-pressed=true]{border-color:var(--pr);background:var(--prbg)}
+.opt.ok{border-color:var(--pr);background:var(--prbg)}.opt.bad{border-color:var(--cr);background:var(--crbg)}
+.blank{background:var(--prbg);color:var(--pr);border-radius:4px;padding:0 4px}
+input.fill{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:52px}
+.built{min-height:64px;border:1.5px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;margin:12px 0}
+.built:empty::before{content:"Tap the pieces in order";color:var(--mut);font-size:14px;padding:6px}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.tok{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;font-size:14px;min-height:44px}
+.tok.used{visibility:hidden}
+.built .tok{background:var(--prbg);border-color:var(--pr)}
+table.df{border-collapse:collapse;font-size:13px;margin:10px 0;width:100%}
+table.df th,table.df td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.df td.n,table.df th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.df th{color:var(--mut);font-weight:500}
+.tblwrap{overflow-x:auto}
+.fb{border-radius:12px;padding:14px;margin:14px 0;font-size:15.5px}
+.fb.ok{background:var(--prbg)}.fb.bad{background:var(--crbg)}
+.fb strong{display:block;font-size:17px;margin-bottom:4px}
+.fb.ok strong{color:var(--pr)}.fb.bad strong{color:var(--cr)}
+.act{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:16px}
+.sum .big{color:var(--pr)}
+.list{padding-left:18px}.list li{margin:6px 0}
+.dlg{background:var(--card);border-radius:12px;padding:14px;margin-top:12px}
+.row{display:flex;gap:10px;margin-top:10px}.row .btn{flex:1}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0 4px}
+.seg button{border:0;background:none;min-height:56px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1.2}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button small{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true]{background:var(--pr);color:light-dark(#fff,#0f1217);font-weight:600}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.8}
+.tip{background:var(--prbg);border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:15px}
+.inl{background:none;border:0;padding:0;color:var(--pr);font-weight:600;text-decoration:underline;min-height:0}
+.chip.lv{color:var(--cr)}
+textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.btn.danger{background:var(--cr)}
+#update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;border:0;border-radius:99px;background:var(--ink);color:var(--bg);padding:12px 20px;min-height:48px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25);width:max-content;max-width:calc(100% - 32px)}
+#update[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.prog b{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<button id="update" hidden>New version available – tap to update</button>
+<script>
+{
+const APP_VERSION="1.1";
+const TOPICS=[["load","Load & look"],["clean","Clean"],["create","Create columns"],["filter","Select & filter"],["sum","Summarise"],["merge","Combine"],["time","Dates & time"],["mpl","Matplotlib"],["sns","Seaborn"],["perf","Speed & Polars"],["err","Errors & gotchas"]];
+const TNAME=Object.fromEntries(TOPICS);
+// mc: o[0] is correct (shuffled on screen). fill: a = accepted answers. order: tk = answer pieces, x = decoys.
+const BANK=[
+// LOAD
+{id:"l1",t:"load",k:"mc",q:"Load the “Sales” sheet of sales.xlsx.",o:["pd.read_excel('sales.xlsx', sheet_name='Sales')","pd.read_excel('sales.xlsx', sheet='Sales')","pd.open_excel('sales.xlsx', 'Sales')","pd.read_csv('sales.xlsx', sheet_name='Sales')"],e:"The argument is <code>sheet_name</code>. read_csv can't open .xlsx files."},
+{id:"l2",t:"load",k:"fill",q:"Show the first 10 rows.",code:"df.___(10)",a:["head"],e:"<code>df.head(10)</code>, and <code>df.tail(10)</code> for the last rows."},
+{id:"l3",t:"load",k:"mc",q:"Which shows every column's type and its count of non-missing values?",o:["df.info()","df.describe()","df.shape","df.head()"],e:"<code>info()</code> is your first check on any new export. <code>describe()</code> gives statistics for the number columns."},
+{id:"l4",t:"load",k:"mc",tbl:1,q:"What does this return?",code:"df.shape",o:["(5, 4)","(4, 5)","20","5"],e:"<code>shape</code> is (rows, columns). It has no brackets because it's an attribute, not a function."},
+{id:"l5",t:"load",k:"fill",q:"Count missing values in each column.",code:"df.___().sum()",a:["isna","isnull"],e:"<code>isna()</code> marks each missing cell True. Summing counts the Trues per column."},
+{id:"l6",t:"load",k:"mc",tbl:1,q:"What does this return?",code:"df['Branch'].nunique()",o:["3","5","2","['Bayangol', 'Khan-Uul', 'Sukhbaatar']"],e:"<code>nunique()</code> counts distinct values. <code>unique()</code> would list them."},
+{id:"l7",t:"load",k:"order",q:"Load only the Date and Qty columns (faster on big files).",tk:["pd.read_excel(","'sales.xlsx',","usecols=","['Date', 'Qty']",")"],x:["sheet=","columns="],e:"<code>usecols</code> skips the other columns while reading, which saves time and memory."},
+{id:"l8",t:"load",k:"mc",q:"How many times does each branch appear?",o:["df['Branch'].value_counts()","df['Branch'].count()","df.count('Branch')","df['Branch'].sum()"],e:"<code>value_counts()</code> counts each value, sorted largest first. <code>count()</code> gives just one number: the non-missing cells."},
+// CLEAN
+{id:"c1",t:"clean",k:"fill",q:"Remove rows that are exact duplicates.",code:"df = df.___()",a:["drop_duplicates"],e:"Add <code>subset=['Invoice_No']</code> to count rows as duplicates when only that column repeats."},
+{id:"c2",t:"clean",k:"mc",q:"Turn ' bayangol ' and 'BAYANGOL' into 'Bayangol'.",o:["df['Branch'].str.strip().str.title()","df['Branch'].strip().title()","df['Branch'].str.clean()","df.strip('Branch').title()"],e:"Text methods on a column go through <code>.str</code>, and you can chain them."},
+{id:"c3",t:"clean",k:"fill",q:"The dates are text like 05.03.2026 (day.month.year). Fill in the format.",code:"pd.to_datetime(df['Date'], format='___')",a:["%d.%m.%Y"],e:"<code>%d</code> day, <code>%m</code> month, <code>%Y</code> four-digit year. Giving the format stops 05.03 being read as 3 May."},
+{id:"c4",t:"clean",k:"mc",q:"Drop rows only where Qty is missing.",o:["df.dropna(subset=['Qty'])","df.dropna()","df.dropna('Qty')","df['Qty'].dropna()"],e:"A plain <code>dropna()</code> drops a row if <em>any</em> column is empty. The last option returns only the Qty column, not the table."},
+{id:"c5",t:"clean",k:"mc",q:"Replace missing Qty values with 0.",o:["df['Qty'] = df['Qty'].fillna(0)","df['Qty'].replace(NaN, 0)","df['Qty'] = df['Qty'].dropna(0)","df.fill(0, 'Qty')"],e:"<code>fillna(value)</code> fills the gaps. Assign the result back to the column."},
+{id:"c6",t:"clean",k:"fill",q:"Rename a 1C column header to English.",code:"df = df.rename(___={'Кол-во': 'Qty'})",a:["columns"],e:"<code>rename(columns={old: new})</code>, which works for several columns at once."},
+{id:"c7",t:"clean",k:"mc",q:"Qty arrived as text, and some cells say '-'. Convert it to numbers safely.",o:["pd.to_numeric(df['Qty'], errors='coerce')","df['Qty'].astype(int)","int(df['Qty'])","df['Qty'].to_int()"],e:"<code>errors='coerce'</code> turns anything unreadable into NaN instead of crashing. <code>astype(int)</code> fails on the '-'."},
+{id:"c8",t:"clean",k:"order",q:"Remove extra spaces from Branch and save it back.",tk:["df['Branch']","=","df['Branch']",".str",".strip()"],x:[".trim()","=="],e:"Python calls it <code>strip</code>. Excel's TRIM has no direct twin by that name."},
+{id:"c9",t:"clean",k:"mc",q:"Excel shows barcodes as 8.8E+12. In pandas, how do you keep them exact while loading?",o:["pd.read_excel('f.xlsx', dtype={'Barcode': str})","pd.read_excel('f.xlsx', barcode=str)","df['Barcode'].round()","pd.read_excel('f.xlsx', format='text')"],e:"<code>dtype={'col': str}</code> reads the column as text, so long codes and leading zeros stay intact."},
+// CREATE
+{id:"r1",t:"create",k:"fill",q:"Create Revenue.",code:"df['Revenue'] = df['Qty'] ___ df['Price']",a:["*"],e:"Maths on whole columns works row by row automatically. No loop needed."},
+{id:"r2",t:"create",k:"mc",q:"Excel: =IF(Qty>=8,\"Bulk\",\"Normal\"). In pandas:",o:["np.where(df['Qty'] >= 8, 'Bulk', 'Normal')","np.if(df['Qty'] >= 8, 'Bulk', 'Normal')","df.where('Qty' >= 8, 'Bulk')","'Bulk' if df['Qty'] >= 8 else 'Normal'"],e:"<code>np.where(condition, if_true, if_false)</code> is Excel IF for a whole column. A Python <code>if</code> raises the “truth value is ambiguous” error."},
+{id:"r3",t:"create",k:"mc",tbl:1,q:"How many rows get 'Big'?",code:"df['Flag'] = np.where(df['Qty'] >= 5, 'Big', 'Small')",o:["2","1","3","4"],e:"Qty is 3, 10, 5, 2, 4. Only 10 and 5 are ≥ 5, so that's 2 rows."},
+{id:"r4",t:"create",k:"mc",q:"Three levels: Bulk (≥8), Medium (≥4), else Small. Best tool?",o:["np.select(conditions, choices, default='Small')","Three separate np.where on three new columns","A for loop with if/elif","df.groupby('Qty')"],e:"<code>np.select</code> is Excel's IFS. Conditions are checked in order and the first match wins."},
+{id:"r5",t:"create",k:"fill",q:"Month number (1–12) from a datetime column.",code:"df['Month'] = df['Date'].dt.___",a:["month"],e:"The <code>.dt</code> accessor also gives <code>.year</code>, <code>.day</code> and <code>.day_name()</code>."},
+{id:"r6",t:"create",k:"mc",q:"Set Flag to 'Bulk' only on rows where Qty ≥ 8.",o:["df.loc[df['Qty'] >= 8, 'Flag'] = 'Bulk'","df[df['Qty'] >= 8]['Flag'] = 'Bulk'","df['Flag'][df['Qty'] >= 8] == 'Bulk'","df.where(df['Qty'] >= 8).Flag = 'Bulk'"],e:"<code>.loc[rows, column] = value</code> changes the original. The second option writes into a temporary copy and nothing changes."},
+{id:"r7",t:"create",k:"order",q:"Build the Revenue column.",tk:["df['Revenue']","=","df['Qty']","*","df['Price']"],x:["==","sum("],e:"<code>=</code> assigns, <code>==</code> compares. Mixing them up is a classic slip."},
+{id:"r8",t:"create",k:"mc",q:"Add 10% VAT to Price.",o:["df['Price_VAT'] = df['Price'] * 1.1","df['Price_VAT'] = df['Price'] + 10%","df['Price'].add_vat(0.1)","df['Price_VAT'] = sum(df['Price'], 0.1)"],e:"Use plain arithmetic on the column. Python has no % sign for percentages."},
+// FILTER
+{id:"f1",t:"filter",k:"mc",q:"Keep only Bayangol rows.",o:["df[df['Branch'] == 'Bayangol']","df[df['Branch'] = 'Bayangol']","df.filter('Bayangol')","df['Branch' == 'Bayangol']"],e:"The inner part makes True/False per row, and the outer <code>df[...]</code> keeps the True rows."},
+{id:"f2",t:"filter",k:"fill",q:"AND between two conditions:",code:"(df['Qty'] > 3) ___ (df['Branch'] == 'Bayangol')",a:["&"],e:"Use <code>&</code> for AND, <code>|</code> for OR and <code>~</code> for NOT. The words and/or/not cause the “ambiguous” error."},
+{id:"f3",t:"filter",k:"fill",q:"OR between two conditions:",code:"(df['Item'] == 'Vitamin C') ___ (df['Qty'] > 8)",a:["|"],e:"<code>|</code> is the pipe key. On iPhone it's under 123 → #+=."},
+{id:"f4",t:"filter",k:"mc",tbl:1,q:"How many rows come back?",code:"df[(df['Qty'] > 3) & (df['Price'] < 10000)]",o:["3","2","4","1"],e:"Paracetamol 10, Paracetamol 5 and Omeprazole 4 qualify. Vitamin C fails on price."},
+{id:"f5",t:"filter",k:"fill",q:"Keep rows whose Item is in a list.",code:"df[df['Item'].___(['Vitamin C', 'Omeprazole'])]",a:["isin"],e:"<code>isin([...])</code> replaces long OR chains."},
+{id:"f6",t:"filter",k:"mc",q:"Select the Item and Qty columns.",o:["df[['Item', 'Qty']]","df['Item', 'Qty']","df.select('Item', 'Qty')","df[('Item'), ('Qty')]"],e:"Use double brackets: the outer ones select, and the inner ones are a Python list of names."},
+{id:"f7",t:"filter",k:"mc",q:"Everything except Bayangol, using NOT:",o:["df[~(df['Branch'] == 'Bayangol')]","df[not (df['Branch'] == 'Bayangol')]","df[!(df['Branch'] == 'Bayangol')]","df[-(df['Branch'] = 'Bayangol')]"],e:"<code>~</code> flips True/False. In practice <code>df['Branch'] != 'Bayangol'</code> is simpler."},
+{id:"f8",t:"filter",k:"mc",q:"First 3 rows by position:",o:["df.iloc[:3]","df.loc[:3]","df[3]","df.head[3]"],e:"<code>iloc</code> works by position, <code>loc</code> by label. <code>loc[:3]</code> includes label 3, so it can return 4 rows."},
+{id:"f9",t:"filter",k:"order",q:"Rows with Qty above 3 in Bayangol.",tk:["df[","(df['Qty'] > 3)","&","(df['Branch'] == 'Bayangol')","]"],x:["and","="],e:"Brackets around each condition are required because <code>&</code> runs before <code>></code> and <code>==</code>."},
+// SUMMARISE
+{id:"s1",t:"sum",k:"order",q:"Total Qty per branch (Excel SUMIF).",tk:["df.groupby('Branch')","['Qty']",".sum()"],x:[".count()","['Branch']"],e:"The pattern is groupby(<em>what to group by</em>)[<em>what to measure</em>].<em>how</em>()."},
+{id:"s2",t:"sum",k:"mc",tbl:1,q:"What does this return?",code:"df.groupby('Branch')['Qty'].sum()",o:["Bayangol 8 · Khan-Uul 14 · Sukhbaatar 2","Bayangol 2 · Khan-Uul 2 · Sukhbaatar 1","Bayangol 8 · Khan-Uul 10 · Sukhbaatar 2","24"],e:"Bayangol 3+5, Khan-Uul 10+4, Sukhbaatar 2. Groups come out in alphabetical order."},
+{id:"s3",t:"sum",k:"fill",q:"Top 5 values of a Series s.",code:"s.___(5)",a:["nlargest"],e:"<code>nlargest(5)</code>, and <code>nsmallest(5)</code> for the bottom 5."},
+{id:"s4",t:"sum",k:"mc",q:"Excel pivot table: branches as rows, items as columns, sum of Qty.",o:["df.pivot_table(index='Branch', columns='Item', values='Qty', aggfunc='sum')","df.pivot(rows='Branch', cols='Item', sum='Qty')","df.groupby('Branch', 'Item').pivot()","pd.crosstab('Branch', 'Item', 'Qty')"],e:"<code>index</code> = rows, <code>columns</code> = columns, <code>values</code> = what to measure, <code>aggfunc</code> = how."},
+{id:"s5",t:"sum",k:"mc",q:"Sort by Revenue, largest first.",o:["df.sort_values('Revenue', ascending=False)","df.sort('Revenue', desc=True)","df.sort_values('Revenue', descending=True)","df.order_by('Revenue')"],e:"pandas uses <code>ascending=False</code>. Polars uses <code>descending=True</code>, so don't mix them up."},
+{id:"s6",t:"sum",k:"fill",q:"Named aggregation: total quantity.",code:".agg(Total_Qty=('Qty', '___'))",a:["sum"],e:"The pattern is <code>New_Name=('column', 'function')</code>, and you can list several in one <code>agg</code>."},
+{id:"s7",t:"sum",k:"mc",tbl:1,q:"What does this return?",code:"df['Qty'].mean()",o:["4.8","24","5","4"],e:"(3+10+5+2+4) / 5 = 4.8"},
+{id:"s8",t:"sum",k:"mc",q:"Total Qty for each Branch AND Item combination:",o:["df.groupby(['Branch', 'Item'])['Qty'].sum()","df.groupby('Branch', 'Item')['Qty'].sum()","df.groupby('Branch').groupby('Item').sum()","df.groupby('Branch + Item')['Qty'].sum()"],e:"To group by several columns, pass them as a list."},
+{id:"s9",t:"sum",k:"mc",q:"What does as_index=False do in groupby(..., as_index=False)?",o:["Keeps the group labels as a normal column, ready for merging or charting","Sorts the result","Removes the totals","Makes it run faster"],e:"It does the same as adding <code>.reset_index()</code> at the end."},
+// MERGE
+{id:"m1",t:"merge",k:"mc",q:"Excel VLOOKUP of prices by Barcode:",o:["df.merge(prices, on='Barcode', how='left')","df.vlookup(prices, 'Barcode')","pd.join(df, prices, 'Barcode')","df + prices"],e:"<code>how='left'</code> keeps every row of df, just like VLOOKUP keeps every row of your sheet."},
+{id:"m2",t:"merge",k:"fill",q:"Keep every row of the left table, matched or not.",code:"sales.merge(stock, on='Barcode', how='___')",a:["left"],e:"<code>inner</code> (the default) keeps only matches, <code>outer</code> keeps everything from both."},
+{id:"m3",t:"merge",k:"mc",q:"After a left merge, an item with no match in the right table shows…",o:["NaN in the new columns","#N/A","The row is deleted","0"],e:"NaN is pandas' #N/A. Find the unmatched rows with <code>df['col'].isna()</code>."},
+{id:"m4",t:"merge",k:"mc",q:"Stack January's and February's exports (same columns) into one table.",o:["pd.concat([jan, feb])","jan.merge(feb)","jan + feb","pd.stack(jan, feb)"],e:"<code>concat</code> = paste one below the other. <code>merge</code> = match side by side."},
+{id:"m5",t:"merge",k:"mc",q:"The key is called 'Barcode' in sales but 'EAN' in stock.",o:["sales.merge(stock, left_on='Barcode', right_on='EAN')","sales.merge(stock, on=['Barcode', 'EAN'])","sales.merge(stock, key='Barcode=EAN')","Rename isn't possible, so use Excel"],e:"Use <code>left_on</code> and <code>right_on</code>, or rename one column first."},
+{id:"m6",t:"merge",k:"mc",q:"Sales had 6,000 rows. After merging with stock it has 7,400. Most likely cause?",o:["The same barcode appears more than once in stock","merge always adds rows","Missing values in Qty","The merge used how='left'"],e:"Duplicate keys on the right multiply rows. Check with <code>stock['Barcode'].duplicated().sum()</code>."},
+{id:"m7",t:"merge",k:"order",q:"Bring stock levels into sales, keeping all sales rows.",tk:["sales.merge(","stock,","on='Barcode',","how='left'",")"],x:["how='inner'","join="],e:"Read it as: sales, look up stock, by Barcode, keep all of sales."},
+// TIME
+{id:"t1",t:"time",k:"fill",q:"Monthly revenue totals (month-end).",code:"df.resample('___', on='Date')['Revenue'].sum()",a:["ME","M"],e:"<code>'ME'</code> = month end (older pandas used <code>'M'</code>), <code>'W'</code> weekly, <code>'D'</code> daily."},
+{id:"t2",t:"time",k:"mc",q:"Month-over-month % change of a monthly Series m:",o:["m.pct_change() * 100","m.diff() / 100","m.change('%')","m / m.sum()"],e:"<code>pct_change()</code> gives (this − previous) / previous. <code>diff()</code> gives the plain difference."},
+{id:"t3",t:"time",k:"mc",q:"Put last month's value next to this month's (for a comparison column):",o:["m.shift(1)","m.lag()","m.previous()","m[-1]"],e:"<code>shift(1)</code> moves values down one row. The first row becomes NaN."},
+{id:"t4",t:"time",k:"fill",q:"Weekday names (Monday, Tuesday…).",code:"df['Date'].dt.___()",a:["day_name"],e:"This is good for spotting weekly patterns, like Monday rushes at a pharmacy."},
+{id:"t5",t:"time",k:"mc",q:"Keep October 2026 only (Date is datetime).",o:["df[(df['Date'] >= '2026-10-01') & (df['Date'] < '2026-11-01')]","df[df['Date'] == 'October']","df[df['Date'].month == 10]","df.loc['2026-10']"],e:"Comparisons with date text work on datetime columns. Option three needs <code>.dt.month</code>."},
+{id:"t6",t:"time",k:"mc",q:"What does this return?",code:"pd.Series([100, 120, 90]).pct_change()",o:["NaN, 0.20, -0.25","0, 20, -30","NaN, 20, -30","0.20, -0.25"],e:"120 is +20% vs 100, and 90 is −25% vs 120. The first value has no previous, so it's NaN."},
+// MATPLOTLIB
+{id:"p1",t:"mpl",k:"mc",q:"In fig, ax = plt.subplots(), what is ax?",o:["The plot area you draw on and label","The whole image file","The x-axis only","A list of colours"],e:"<code>fig</code> = Excel's chart area (size, saving). <code>ax</code> = the plot area."},
+{id:"p2",t:"mpl",k:"order",q:"Step 1 of the recipe: create the canvas.",tk:["fig, ax","=","plt.subplots(","figsize=(10, 5)",")"],x:["plt.figure(","size="],e:"figsize is (width, height) in inches."},
+{id:"p3",t:"mpl",k:"fill",q:"Horizontal bar chart.",code:"ax.___(s.index, s.values)",a:["barh"],e:"<code>bar</code> = vertical columns, <code>barh</code> = horizontal bars. Horizontal works better with long names."},
+{id:"p4",t:"mpl",k:"fill",q:"Add a title.",code:"ax.___('Revenue by Branch')",a:["set_title"],e:"On ax it's <code>set_title</code>, <code>set_xlabel</code> and <code>set_ylabel</code>."},
+{id:"p5",t:"mpl",k:"mc",q:"Your barh chart shows the biggest branch at the bottom. Fix?",o:["Sort ascending before plotting","Sort descending before plotting","Use ax.bar instead","Add ax.invert_x()"],e:"barh draws from the bottom up, so ascending order puts the largest on top."},
+{id:"p6",t:"mpl",k:"mc",q:"Line chart with a dot at each month:",o:["ax.plot(x, y, marker='o')","ax.line(x, y, dots=True)","ax.plot(x, y, style='dot')","ax.scatter_line(x, y)"],e:"Other markers include <code>'s'</code> for squares, and <code>linestyle='--'</code> gives dashes."},
+{id:"p7",t:"mpl",k:"mc",q:"Remove the top and right borders:",o:["ax.spines[['top', 'right']].set_visible(False)","ax.borders(top=False, right=False)","plt.box(False, 'top')","ax.set_frame('clean')"],e:"Spines are the four edges of the plot area."},
+{id:"p8",t:"mpl",k:"fill",q:"Save the chart as a sharp PNG.",code:"plt.___('chart.png', dpi=150)",a:["savefig"],e:"Call it before <code>plt.show()</code>, otherwise you may save a blank image."},
+{id:"p9",t:"mpl",k:"mc",q:"Long labels are cut off at the edges of the image.",o:["plt.tight_layout()","plt.fit()","ax.labels(cut=False)","fig.zoom_out()"],e:"<code>tight_layout()</code> makes room for titles and labels. Put it in step 4, every time."},
+{id:"p10",t:"mpl",k:"mc",q:"The axis shows 1e7 in the corner instead of real numbers. Fix?",o:["ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f'{v:,.0f}'))","ax.set_ylabel('no 1e7')","plt.round()","ax.yaxis.scientific = False"],e:"The formatter prints each tick as 10,000,000. Keep this line in your snippets notebook."},
+{id:"p11",t:"mpl",k:"mc",q:"Two lines on one chart need a key. After plotting each with label='…', call:",o:["ax.legend()","ax.key()","plt.labels()","ax.set_legend(True)"],e:"<code>legend()</code> collects the <code>label</code> of each line."},
+// SEABORN
+{id:"n1",t:"sns",k:"mc",q:"How do Seaborn and Matplotlib relate?",o:["Seaborn is built on top of Matplotlib","Seaborn replaces Matplotlib","They can't be used together","Matplotlib is built on Seaborn"],e:"Every Seaborn chart is a Matplotlib chart underneath, so ax.set_title and similar still work."},
+{id:"n2",t:"sns",k:"fill",q:"One line per category, automatically coloured.",code:"sns.lineplot(data=df, x='Month', y='Revenue', ___='Category', ax=ax)",a:["hue"],e:"<code>hue</code> is Seaborn's superpower. It replaces a loop of ax.plot calls."},
+{id:"n3",t:"sns",k:"mc",q:"Which argument places a Seaborn chart inside your fig, ax recipe?",o:["ax=ax","fig=fig","canvas=ax","plt=ax"],e:"With <code>ax=ax</code>, Seaborn does step 2 and you keep steps 1, 3 and 4."},
+{id:"n4",t:"sns",k:"mc",q:"Spot unusual prices within each category:",o:["sns.boxplot","sns.lineplot","sns.heatmap","sns.countplot"],e:"A box plot shows the typical range, and the dots beyond the whiskers are outliers."},
+{id:"n5",t:"sns",k:"mc",q:"Show a Branch × Month pivot table as a colour grid:",o:["sns.heatmap(pivot, annot=True)","sns.barplot(pivot)","sns.gridplot(pivot)","ax.pivot(pivot)"],e:"<code>annot=True</code> writes the number in each cell. Management loves this one."},
+{id:"n6",t:"sns",k:"fill",q:"Heatmap numbers with one decimal place.",code:"sns.heatmap(pv / 1e6, annot=True, fmt='___')",a:[".1f"],e:"<code>'.1f'</code> = one decimal, <code>'.0f'</code> = none, <code>',.0f'</code> = thousands separators."},
+{id:"n7",t:"sns",k:"mc",q:"When is plain Matplotlib the better choice?",o:["A fixed monthly report needing exact labels, colours and highlights","Quick exploration of a new dataset","Comparing many groups with colour","Distributions and outliers"],e:"Seaborn is fast for exploring. Matplotlib gives full control for a polished, repeatable report."},
+{id:"n8",t:"sns",k:"mc",q:"One line that gives all your charts a cleaner style, Matplotlib ones too:",o:["sns.set_theme()","plt.clean()","sns.style_all()","plt.use('seaborn')"],e:"Put <code>sns.set_theme()</code> once at the top of your notebook."},
+// PERF
+{id:"v1",t:"perf",k:"mc",q:"read_excel on the same big file takes 3 minutes every morning. First fix?",o:["Convert once to Parquet and use pd.read_parquet","Switch to Polars immediately","Buy more RAM","Split the Excel file into 10 files"],e:"Parquet loads many times faster than Excel. It's the biggest win for the least effort."},
+{id:"v2",t:"perf",k:"mc",q:"Save memory on a Branch column that repeats 5 names across 2 million rows:",o:["df['Branch'] = df['Branch'].astype('category')","df['Branch'] = df['Branch'].str.lower()","del df['Branch']","df['Branch'].compress()"],e:"<code>category</code> stores each name once plus small codes, which is often 10× smaller."},
+{id:"v3",t:"perf",k:"mc",q:"2 million rows of sales. Pandas or Polars?",o:["Pandas is fine, so get fluent first","Polars is required above 1 million rows","Neither, go back to Excel","Only SQL can handle this"],e:"Polars starts paying off around tens of millions of rows, or when you see MemoryErrors or minutes-long waits."},
+{id:"v4",t:"perf",k:"mc",q:"Which is a real sign it's time to try Polars?",o:["A groupby takes minutes or you get MemoryError","Your file has more than 20 columns","Management wants charts","You use merge often"],e:"Switch when there's pain, not by row count alone."},
+{id:"v5",t:"perf",k:"fill",q:"Polars: group by branch.",code:"sales_pl.___('Branch').agg(pl.col('Revenue').sum())",a:["group_by"],e:"Polars uses <code>group_by</code> (with underscore). pandas uses <code>groupby</code>."},
+{id:"v6",t:"perf",k:"fill",q:"Turn a small Polars result back into pandas for charting.",code:"summary.___()",a:["to_pandas"],e:"Polars is good for the heavy lifting. Then <code>to_pandas()</code> lets you use your usual Matplotlib recipe."},
+{id:"v7",t:"perf",k:"mc",q:"Fastest way to compute Revenue on 2M rows?",o:["df['Qty'] * df['Price']","df.apply(lambda r: r['Qty'] * r['Price'], axis=1)","A for loop over df.iterrows()","Excel formula, then re-import"],e:"Vectorised column maths runs in C and can be 100× faster than apply or loops."},
+// ERRORS
+{id:"e1",t:"err",k:"mc",q:"“The truth value of a Series is ambiguous.” What caused it?",o:["Using if / and / or on a whole column","A missing value in the data","A wrong file path","Too many rows"],e:"Use <code>np.where</code>, <code>&</code> and <code>|</code>, or <code>.any()</code> / <code>.all()</code> for a single True/False."},
+{id:"e2",t:"err",k:"mc",q:"Print a warning if ANY item is below safety stock.",o:["if (stock['Stock_Qty'] < stock['Safety_Stock']).any():","if stock['Stock_Qty'] < stock['Safety_Stock']:","if any stock['Stock_Qty'] < 'Safety_Stock':","if stock.below('Safety_Stock'):"],e:"<code>.any()</code> collapses many True/False values into one, so a normal <code>if</code> works."},
+{id:"e3",t:"err",k:"mc",q:"KeyError: 'Qty' even though you can see a Qty column. Likely cause?",o:["The header is really 'Qty ' with a hidden space","Qty has missing values","The file is too big","Qty is numeric"],e:"Fix every header at once with <code>df.columns = df.columns.str.strip()</code>."},
+{id:"e4",t:"err",k:"mc",q:"A merge on Barcode gives all NaN, yet the codes look identical. Why?",o:["One table stores Barcode as number, the other as text","Barcodes are too long","merge doesn't work on numbers","You forgot how='left'"],e:"<code>8800000000000</code> ≠ <code>'8800000000000'</code>. Make both the same with <code>.astype(str)</code>."},
+{id:"e5",t:"err",k:"mc",q:"df['Qty'].sum() returns '3105...' instead of a number.",o:["Qty is stored as text, so sum glues the strings together","sum is broken","Qty has too many rows","You need .total()"],e:"Check <code>df.dtypes</code>. Convert with <code>pd.to_numeric(df['Qty'], errors='coerce')</code>."},
+{id:"e6",t:"err",k:"mc",q:"Why does df[df['Qty'] > 3 & df['Price'] < 10000] fail?",o:["& is evaluated before > and <, so the conditions need brackets","& doesn't exist in pandas","You must use 'and'","Price must be text"],e:"Write <code>(df['Qty'] > 3) & (df['Price'] < 10000)</code>, wrapping every condition in brackets."},
+{id:"e7",t:"err",k:"mc",q:"You ran df.drop_duplicates() but the duplicates are still there.",o:["You didn't save it: df = df.drop_duplicates()","drop_duplicates needs a column name","Duplicates can't be removed","You need to restart Python"],e:"Most pandas methods return a new table. Assign it back, or the original stays unchanged."},
+{id:"e8",t:"err",k:"mc",q:"The order of cleaning steps changed your missing-value count from 46 to 45. Why?",o:["A missing Qty sat inside a duplicated row that was removed first","pandas miscounts NaN","dropna is random","to_datetime deleted a row"],e:"Each step changes what the next step sees. Re-check counts after each cleaning step."},
+/* ===== INTERMEDIATE (lv 2) ===== */
+{id:"l9",lv:2,t:"load",k:"mc",q:"A CSV saved from Excel loads, but the first column is called '\\ufeffDate' instead of 'Date'. Fix?",o:["pd.read_csv('f.csv', encoding='utf-8-sig')","pd.read_csv('f.csv', header=1)","df.columns = ['Date']","pd.read_csv('f.csv', sep='\\ufeff')"],e:"Excel adds a hidden “byte order mark” at the start of the file. <code>encoding='utf-8-sig'</code> reads it and throws it away."},
+{id:"l10",lv:2,t:"load",k:"fill",q:"A 1C export has 3 title lines above the real header row. Skip them.",code:"pd.read_excel('report.xlsx', ___=3)",a:["skiprows"],e:"<code>skiprows=3</code> ignores the first 3 lines. Use <code>header=3</code> if you'd rather say which row holds the headers."},
+{id:"c10",lv:2,t:"clean",k:"mc",q:"Price arrives as text like '15 000 ₮'. Turn it into a number.",o:["pd.to_numeric(df['Price'].str.replace(r'[^0-9.]', '', regex=True))","df['Price'].astype(float)","pd.to_numeric(df['Price'], errors='ignore')","df['Price'].str.strip('₮').sum()"],e:"The pattern <code>[^0-9.]</code> means “anything that isn't a digit or a dot”. Remove those characters, then convert."},
+{id:"c11",lv:2,t:"clean",k:"mc",q:"An invoice was corrected and re-posted, so Invoice_No repeats. Keep only the latest version of each.",o:["df.drop_duplicates(subset='Invoice_No', keep='last')","df.drop_duplicates(keep='Invoice_No')","df.drop_duplicates().tail()","df.groupby('Invoice_No').last_row()"],e:"<code>subset</code> says which column defines a duplicate. <code>keep='last'</code> keeps the bottom row, so sort by date first."},
+{id:"c12",lv:2,t:"clean",k:"fill",q:"Turn category codes into names with a dictionary.",code:"df['Category'] = df['Code'].___({'A': 'Analgesics', 'V': 'Vitamins'})",a:["map"],e:"<code>map(dict)</code> works like a mini lookup table. Codes missing from the dictionary become NaN, so check for those."},
+{id:"r9",lv:2,t:"create",k:"mc",q:"Put each price into a band: Low (up to 5,000), Mid (up to 20,000), High (above).",o:["pd.cut(df['Price'], bins=[0, 5000, 20000, float('inf')], labels=['Low', 'Mid', 'High'])","pd.band(df['Price'], [5000, 20000])","np.where(df['Price'], 'Low', 'Mid', 'High')","df['Price'].groupby([0, 5000, 20000])"],e:"<code>pd.cut</code> sorts numbers into ranges, like Excel's approximate VLOOKUP over a band table."},
+{id:"r10",lv:2,t:"create",k:"mc",q:"Each row's share of its branch's total revenue:",o:["df['Revenue'] / df.groupby('Branch')['Revenue'].transform('sum')","df['Revenue'] / df.groupby('Branch')['Revenue'].sum()","df['Revenue'] / df['Revenue'].sum()","df.groupby('Branch')['Revenue'].share()"],e:"<code>transform('sum')</code> puts each branch total back on every row (same length as df), so the division lines up."},
+{id:"r11",lv:2,t:"create",k:"mc",q:"What does df.assign(Revenue=lambda d: d['Qty'] * d['Price']) do?",o:["Returns a copy of df with a new Revenue column, handy in method chains","Changes df in place","Creates a function called Revenue","Renames Qty to Revenue"],e:"<code>assign</code> adds columns without breaking a chain. <code>d</code> is the table at that point in the chain."},
+{id:"f10",lv:2,t:"filter",k:"mc",q:"Which line works?",o:["df.query(\"Qty > 3 and Branch == 'Bayangol'\")","df[df['Qty'] > 3 and df['Branch'] == 'Bayangol']","df.query(Qty > 3 & Branch == 'Bayangol')","df.where('Qty > 3 and Branch == Bayangol')"],e:"Inside <code>query</code>'s text string, plain <code>and</code> / <code>or</code> are allowed. Outside it you still need <code>&</code> and <code>|</code>."},
+{id:"f11",lv:2,t:"filter",k:"fill",q:"All items with “vitamin” anywhere in the name, ignoring capitals.",code:"df[df['Item'].str.___('vitamin', case=False)]",a:["contains"],e:"Add <code>na=False</code> if the column has blanks, otherwise you get an error."},
+{id:"f12",lv:2,t:"filter",k:"mc",tbl:1,q:"How many rows come back?",code:"df[df['Price'].between(3500, 8900)]",o:["3","1","2","5"],e:"<code>between</code> includes both ends by default: 3500, 3500 and 8900."},
+{id:"s10",lv:2,t:"sum",k:"mc",tbl:1,q:"For Paracetamol, what does this show?",code:"df.groupby('Item')['Qty'].agg(['sum', 'count'])",o:["sum 15, count 2","sum 2, count 15","sum 15, count 15","sum 7.5, count 2"],e:"10 + 5 = 15 units across 2 rows. A list in <code>agg</code> gives several results side by side."},
+{id:"s11",lv:2,t:"sum",k:"fill",q:"Add an “All” total row and column to a pivot table.",code:"df.pivot_table(index='Branch', columns='Month', values='Revenue', aggfunc='sum', ___=True)",a:["margins"],e:"<code>margins=True</code> adds Excel-style grand totals. Rename them with <code>margins_name='Total'</code>."},
+{id:"s12",lv:2,t:"sum",k:"mc",q:"Which items make up the first 80% of revenue? With s = revenue per item sorted largest first:",o:["s[s.cumsum() / s.sum() <= 0.8]","s[s / s.sum() <= 0.8]","s.nlargest(0.8)","s.quantile(0.8)"],e:"Running total ÷ grand total = cumulative share, the classic Pareto (80/20) check for a product portfolio."},
+{id:"s13",lv:2,t:"sum",k:"mc",q:"groupby(...).agg('sum') vs groupby(...).transform('sum'): the difference?",o:["agg gives one row per group; transform gives one value per original row","They are identical","transform is just faster","agg only works on numbers"],e:"Use agg for summary tables. Use transform when you need the group figure next to each row."},
+{id:"m8",lv:2,t:"merge",k:"fill",q:"Add a column that says whether each row matched.",code:"sales.merge(stock, on='Barcode', how='left', ___=True)",a:["indicator"],e:"This adds a <code>_merge</code> column with values <code>both</code>, <code>left_only</code> or <code>right_only</code>. It's a quick reconciliation."},
+{id:"m9",lv:2,t:"merge",k:"mc",q:"Make the merge fail loudly if stock has duplicate barcodes:",o:["sales.merge(stock, on='Barcode', validate='many_to_one')","sales.merge(stock, on='Barcode', unique=True)","sales.merge(stock.unique(), on='Barcode')","sales.merge(stock, on='Barcode', strict=True)"],e:"<code>validate</code> checks the relationship and raises an error instead of quietly multiplying rows."},
+{id:"t7",lv:2,t:"time",k:"fill",q:"3-month moving average of a monthly Series m.",code:"m.___(3).mean()",a:["rolling"],e:"The first two values are NaN because there aren't 3 months yet. Add <code>min_periods=1</code> to avoid that."},
+{id:"t8",lv:2,t:"time",k:"mc",q:"Monthly data for 2 years. Compare each month with the same month last year:",o:["m / m.shift(12) - 1","m.pct_change()","m / m.shift(1) - 1","m.diff(1)"],e:"<code>shift(12)</code> lines each month up with the same month a year earlier, which removes seasonality from the comparison."},
+{id:"t9",lv:2,t:"time",k:"mc",q:"Data covers 2025 and 2026. Grouping by dt.month merges January 2025 with January 2026. Use instead:",o:["df.groupby(df['Date'].dt.to_period('M'))['Revenue'].sum()","df.groupby(df['Date'].dt.month + 1)['Revenue'].sum()","df.groupby('Month', year=True)['Revenue'].sum()","df.groupby(df['Date'].dt.day)['Revenue'].sum()"],e:"<code>to_period('M')</code> keeps the year: 2025-01 and 2026-01 stay separate."},
+{id:"p12",lv:2,t:"mpl",k:"order",q:"Two charts side by side on one canvas.",tk:["fig, (ax1, ax2)","=","plt.subplots(","1, 2,","figsize=(12, 4)",")"],x:["2, 1,","ax ="],e:"(rows, columns). Each ax gets its own draw and label steps."},
+{id:"p13",lv:2,t:"mpl",k:"fill",q:"Write the value at the end of each bar.",code:"bars = ax.barh(s.index, s.values)\nax.___(bars, fmt='{:,.0f}')",a:["bar_label"],e:"<code>bar_label</code> saves management from reading the axis. Pair it with removing the x-axis entirely for a cleaner look."},
+{id:"p14",lv:2,t:"mpl",k:"mc",q:"Highlight only Bayangol's bar in red, the rest grey:",o:["ax.barh(s.index, s.values, color=['#c1121f' if b == 'Bayangol' else 'grey' for b in s.index])","ax.barh(s.index, s.values, highlight='Bayangol')","ax.barh(s.index, s.values, color='Bayangol')","ax.set_color('Bayangol', 'red')"],e:"<code>color</code> accepts one colour per bar. Build the list with a short loop (list comprehension)."},
+{id:"n9",lv:2,t:"sns",k:"mc",q:"sns.barplot draws thin black lines on top of each bar. What are they, and how do you remove them?",o:["Error bars (uncertainty), removed with errorbar=None","Gridlines, removed with grid=False","Borders, removed with edgecolor=None","Totals, removed with estimator=None"],e:"Seaborn shows a confidence interval by default. For business totals, use <code>estimator='sum', errorbar=None</code>."},
+{id:"n10",lv:2,t:"sns",k:"mc",q:"Force the bars into your own order (e.g. by revenue):",o:["sns.barplot(..., order=s.index)","sns.barplot(..., sort=True)","sns.barplot(...).sort()","sns.barplot(..., rank='Revenue')"],e:"<code>order=</code> takes a list of category names. <code>hue_order=</code> does the same for colours."},
+{id:"v8",lv:2,t:"perf",k:"mc",q:"A 6 GB CSV won't fit in memory. A pandas-only way through it:",o:["Loop over pd.read_csv('big.csv', chunksize=500_000) and combine the per-chunk summaries","pd.read_csv('big.csv', memory='low')","pd.read_csv('big.csv').sample(0.1)","Open it in Excel first"],e:"Process piece by piece and keep only summaries. At this size, Polars' lazy mode is often the easier route."},
+{id:"v9",lv:2,t:"perf",k:"fill",q:"Polars lazy mode: nothing runs until you ask for the result.",code:"pl.scan_parquet('sales.parquet').group_by('Branch').agg(pl.col('Revenue').sum()).___()",a:["collect"],e:"<code>scan_</code> = lazy, <code>read_</code> = load now. <code>collect()</code> runs the optimised plan."},
+{id:"e9",lv:2,t:"err",k:"mc",q:"df['Qty'].astype(int) fails with “cannot convert NaN to integer”. Best fix?",o:["df['Qty'].astype('Int64'), which keeps blanks as <NA>","df['Qty'].astype(str)","df['Qty'].round()","Delete the column"],e:"Capital-I <code>'Int64'</code> is pandas' whole-number type that allows missing values. Or fill the gaps first."},
+{id:"e10",lv:2,t:"err",k:"mc",q:"After a merge you get columns Item_x and Item_y. Why?",o:["Both tables had a column called Item that wasn't a merge key","The merge failed","Item has missing values","You used how='left'"],e:"Bring in only the columns you need: <code>stock[['Barcode', 'Stock_Qty']]</code>, or set <code>suffixes=('', '_stock')</code>."},
+{id:"e11",lv:2,t:"err",k:"mc",q:"sub = df[df['Branch'] == 'Bayangol'] then sub['Flag'] = 1 gives a warning. Clean fix?",o:["sub = df[df['Branch'] == 'Bayangol'].copy()","sub = df[df['Branch'] == 'Bayangol'].view()","Ignore all warnings","Use df.Flag = 1"],e:"<code>.copy()</code> makes the subset its own table, so pandas knows you're not trying to change df."},
+/* ===== ADVANCED (lv 3) ===== */
+{id:"l11",lv:3,t:"load",k:"order",q:"Load every monthly export in a folder into one table.",tk:["pd.concat(","[pd.read_excel(f)","for f in glob.glob('exports/*.xlsx')]",",","ignore_index=True",")"],x:["pd.merge(","axis=1"],e:"A list comprehension reads each file. <code>ignore_index=True</code> renumbers the rows 0…n."},
+{id:"c13",lv:3,t:"clean",k:"mc",q:"After df['Branch'].str.lower().map(branch_dict), 12 new NaNs appear. What do they mean?",o:["Those spellings aren't in the dictionary, so list them with df.loc[mask, 'Branch'].unique()","map deletes duplicates","The dictionary is too long","Lowercase text can't be mapped"],e:"Always check what <code>map</code> failed to match. Those are the spellings to add to your mapping."},
+{id:"c14",lv:3,t:"clean",k:"mc",q:"q1, q3 = df['Price'].quantile([0.25, 0.75]); iqr = q3 - q1. Which rows are flagged as outliers?",o:["Prices below q1 − 1.5·iqr or above q3 + 1.5·iqr","Prices above the mean","The top 25% of prices","Prices equal to q1 or q3"],e:"This is the same rule a box plot uses for its dots. Flag outliers and investigate; don't delete them automatically."},
+{id:"r12",lv:3,t:"create",k:"mc",q:"Spot the bug: np.select([df['Qty'] >= 4, df['Qty'] >= 8], ['Medium', 'Bulk'], default='Small')",o:["'Bulk' never appears: Qty ≥ 8 already matches Qty ≥ 4 first","default must come first","np.select can't return text","The conditions need 'and'"],e:"In np.select the first match wins, so put the strictest condition first."},
+{id:"r13",lv:3,t:"create",k:"mc",q:"Inside a chain, what is d in df.loc[lambda d: d['Qty'] > 3]?",o:["The table as it is at that point in the chain","The original df before any steps","A single row","The Qty column"],e:"Lambdas let you filter on columns created earlier in the same chain, without saving in-between variables."},
+{id:"s14",lv:3,t:"sum",k:"mc",q:"Top 2 items by revenue within each branch:",o:["df.sort_values('Revenue', ascending=False).groupby('Branch').head(2)","df.groupby('Branch')['Revenue'].nlargest(2).sum()","df.groupby('Branch').head(2).sort_values('Revenue')","df.nlargest(2, 'Revenue').groupby('Branch')"],e:"Sort first, then take the first n rows of each group. Order of operations is the whole trick."},
+{id:"s15",lv:3,t:"sum",k:"fill",q:"How many different customers bought in each branch?",code:"df.groupby('Branch').agg(Customers=('Customer_ID', '___'))",a:["nunique"],e:"<code>count</code> counts rows (purchases). <code>nunique</code> counts distinct customers."},
+{id:"s16",lv:3,t:"sum",k:"mc",q:"Rank each item within its own branch (1 = best seller there):",o:["df.groupby('Branch')['Revenue'].rank(ascending=False)","df['Revenue'].rank()","df.groupby('Branch').rank('Revenue')","df.sort_values('Branch').index"],e:"A grouped <code>rank</code> restarts at 1 in every branch, and it keeps the original row order."},
+{id:"m10",lv:3,t:"merge",k:"mc",q:"Supplier prices change on effective dates. Match each sale to the latest price on or before its sale date:",o:["pd.merge_asof(sales, prices, left_on='Date', right_on='Effective', by='Barcode')","sales.merge(prices, on='Date')","sales.merge(prices, how='cross')","pd.concat([sales, prices], axis=1)"],e:"<code>merge_asof</code> is a “nearest earlier date” lookup. Both tables must be sorted by their date column."},
+{id:"m11",lv:3,t:"merge",k:"mc",q:"Sales lines whose barcode doesn't exist in the stock file (an “anti-join”):",o:["sales[~sales['Barcode'].isin(stock['Barcode'])]","sales.merge(stock, how='anti')","sales[sales['Barcode'] != stock['Barcode']]","sales.drop(stock['Barcode'])"],e:"The <code>~isin</code> pattern is the fastest way to find what's missing from a master list."},
+{id:"t10",lv:3,t:"time",k:"mc",q:"Daily sales have gaps on days with no sales. For a daily chart, which fills those days with 0?",o:["s.resample('D').sum()","s.asfreq('D')","s.dropna()","s.shift('D')"],e:"<code>resample('D').sum()</code> creates every day and sums to 0 where there's nothing. <code>asfreq</code> leaves NaN."},
+{id:"t11",lv:3,t:"time",k:"mc",q:"Days since each customer's last purchase (as of today):",o:["(pd.Timestamp.today() - df.groupby('Customer_ID')['Date'].max()).dt.days","df.groupby('Customer_ID')['Date'].diff()","df['Date'].max() - df['Date'].min()","df.groupby('Customer_ID')['Date'].count()"],e:"This is recency, the R in RFM customer segmentation. It's useful for the CRM and contract-renewal work."},
+{id:"p15",lv:3,t:"mpl",k:"fill",q:"Revenue (₮ millions) and Qty (units) on one chart with two y-axes.",code:"ax.plot(m.index, m['Revenue'])\nax2 = ax.___()\nax2.plot(m.index, m['Qty'], color='grey')",a:["twinx"],e:"<code>twinx()</code> shares the x-axis and adds a right-hand y-axis. Label both axes clearly, or readers will misread them."},
+{id:"p16",lv:3,t:"mpl",k:"mc",q:"Why write your chart functions as def plot_branch(ax, data): …?",o:["The same function can draw into any subplot, so monthly reports reuse it","It runs faster","Matplotlib requires it","It saves the file automatically"],e:"Passing <code>ax</code> in keeps the function about the drawing only, so it works in one-off charts and dashboards alike."},
+{id:"n11",lv:3,t:"sns",k:"mc",q:"sns.relplot(..., col='Branch', ax=ax) ignores your ax. Why?",o:["relplot is a figure-level function that builds its own grid of subplots","ax must be a string","relplot only works with hue","It needs plt.show() first"],e:"Figure-level functions (relplot, catplot, displot) make their own figures. Axes-level ones (lineplot, barplot) accept <code>ax=</code>."},
+{id:"v10",lv:3,t:"perf",k:"fill",q:"Polars: add a Revenue column.",code:"df_pl = df_pl.___(\n    (pl.col('Qty') * pl.col('Price')).alias('Revenue')\n)",a:["with_columns"],e:"In Polars, <code>with_columns</code> plays the role of pandas' <code>df['new'] = …</code>, and <code>alias</code> names the result."},
+{id:"v11",lv:3,t:"perf",k:"mc",q:"Main reason a Polars lazy query on a Parquet file can be much faster than loading it first:",o:["It reads only the columns and rows the query needs","It skips the maths","It uses the internet","It converts data to Excel"],e:"The planner pushes your filters and column choices down into the file read, so less data ever enters memory."},
+{id:"e12",lv:3,t:"err",k:"mc",q:"A reconciliation check says total_a == total_b is False, yet both print 319566500.0. Likely cause and fix?",o:["Tiny floating-point differences, so compare with np.isclose(total_a, total_b)","One of them is text","pandas can't add large numbers","Use is instead of =="],e:"Decimals like 0.1 can't be stored exactly. For money checks, round both sides or use <code>np.isclose</code>."},
+{id:"e13",lv:3,t:"err",k:"mc",q:"After df = df.drop_duplicates(inplace=True), df is None. Why?",o:["With inplace=True the method returns None, and you saved that None into df","drop_duplicates deleted everything","inplace is broken in pandas 3","Duplicates were not found"],e:"Pick one style: <code>df = df.drop_duplicates()</code> (preferred) or <code>df.drop_duplicates(inplace=True)</code> without the assignment."}
+];
+const MINI=[["Branch","Item","Qty","Price"],["Bayangol","Vitamin C",3,15000],["Khan-Uul","Paracetamol",10,3500],["Bayangol","Paracetamol",5,3500],["Sukhbaatar","Vitamin C",2,15000],["Khan-Uul","Omeprazole",4,8900]];
+const LEVELS=[[1,"Beginner"],[2,"Intermediate"],[3,"Advanced"]];
+const LNAME=Object.fromEntries(LEVELS);
+BANK.forEach(c=>{if(!c.lv)c.lv=1});
+const GAP=[0,1,2,4,8,16];
+const KEY="pandas-pocket-drills-v1";
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dkey(new Date());
+const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const blank=()=>({v:1,cards:{},days:{},len:12,lvl:1,at:0});
+let S=blank(),storeOK=true;
+function load(raw){const p=JSON.parse(raw);if(!p||typeof p!=="object"||!p.cards||!p.days)throw new Error("bad");return Object.assign(blank(),p)}
+try{const raw=localStorage.getItem(KEY);if(raw)S=load(raw)}catch(e){storeOK=false}
+function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));storeOK=true}catch(e){storeOK=false}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ---------- home ---------- */
+const inLvl=c=>c.lv<=S.lvl;
+function streak(){let n=0;const d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]&&S.days[dkey(d)].n>0){n++;d.setDate(d.getDate()-1)}return n}
+function mastOf(cs){if(!cs.length)return 0;const s=cs.reduce((a,c)=>a+(S.cards[c.id]?S.cards[c.id].b:0),0);return Math.round(100*s/(cs.length*5))}
+const mastery=t=>mastOf(BANK.filter(c=>c.t===t&&inLvl(c)));
+const lvlMastery=l=>mastOf(BANK.filter(c=>c.lv===l));
+function dueCount(){const td=today();return BANK.filter(c=>inLvl(c)&&S.cards[c.id]&&S.cards[c.id].d<=td).length}
+function home(){
+  view="home";
+  const st=streak(),td=today(),due=dueCount(),fresh=BANK.filter(c=>inLvl(c)&&!S.cards[c.id]).length;
+  const strip=[];for(let i=13;i>=0;i--){const k=addDays(-i),r=S.days[k];const cls=!r?"":(r.n>=S.len?"on":"part");strip.push(`<i class="${cls}${i===0?" today":""}" title="${k}${r?": "+r.n+" done":""}"></i>`)}
+  const doneToday=S.days[td]?S.days[td].n:0;
+  const cur=lvlMastery(S.lvl),ready=S.lvl<3&&cur>=80;
+  app.innerHTML=`
+  <h1>Pandas pocket drills</h1>
+  <p class="mut" style="margin:0">A short daily set for commutes and coffee breaks. Works offline. Mistakes come back sooner; things you know come back later.</p>
+  <div class="hero">
+    <div class="big">${st}</div>
+    <div><strong>day${st===1?"":"s"} in a row</strong><div class="mut">${doneToday?`${doneToday} answered today`:"Nothing yet today"} · ${due} due · ${fresh} new</div><div class="strip" aria-label="Last 14 days">${strip.join("")}</div></div>
+  </div>
+  <div class="seg" role="group" aria-label="Difficulty level">
+    ${LEVELS.map(([l,n])=>`<button data-lvl="${l}" aria-pressed="${S.lvl===l}"><span>${n}</span><small>${lvlMastery(l)}%</small></button>`).join("")}
+  </div>
+  ${ready?`<p class="tip">You've mastered ${cur}% of ${LNAME[S.lvl]}. Ready to try <button class="inl" data-lvl="${S.lvl+1}">${LNAME[S.lvl+1]}</button>?</p>`:""}
+  <div class="lens" role="group" aria-label="Session length">
+    ${[[8,"≈ 8 min"],[12,"≈ 12 min"],[18,"≈ 18 min"]].map(([n,l])=>`<button data-len="${n}" aria-pressed="${S.len===n}">${n} · ${l}</button>`).join("")}
+  </div>
+  <button class="btn" id="go">${doneToday?"Another round":"Start today's session"}</button>
+  <h2>Practise one topic</h2>
+  <ul class="topics">${TOPICS.map(([k,n])=>{const m=mastery(k);return `<li><button data-topic="${k}"><span>${n}</span><span class="pct">${m}% mastered</span><span class="bar"><b style="width:${m}%"></b></span></button></li>`}).join("")}</ul>
+  <p class="mut" style="margin-top:10px">Topic mastery counts every exercise up to ${LNAME[S.lvl]}. Lower levels keep coming back for review.</p>
+  <div class="foot"><span class="mut">${storeOK?"Progress saved on this phone":"This browser isn't saving progress – back up often"} · v${APP_VERSION}</span>
+  <span><button class="link" id="backup">Back up / restore</button> · <button class="link" id="reset">Reset</button></span></div>
+  <div id="panel"></div>`;
+}
+/* ---------- session ---------- */
+let view="home",Q=[],qi=0,cur=null,answered=false,sel=null,built=[],score=0,retried=new Set(),topic=null,missed=[];
+function pick(len,tp){
+  const td=today(),pool=BANK.filter(c=>inLvl(c)&&(!tp||c.t===tp));
+  const due=pool.filter(c=>S.cards[c.id]&&S.cards[c.id].d<=td).sort((a,b)=>S.cards[a.id].b-S.cards[b.id].b||(S.cards[a.id].d<S.cards[b.id].d?-1:1));
+  let fresh=pool.filter(c=>!S.cards[c.id]);
+  const pos={};fresh.forEach(c=>{const k=c.lv+c.t;pos[k]=(pos[k]||0)+1;c._r=pos[k]});
+  const ord=Object.fromEntries(TOPICS.map(([k],i)=>[k,i]));
+  // current level first, then lower levels; within that, round-robin across topics
+  fresh.sort((a,b)=>(a.lv===S.lvl?0:1)-(b.lv===S.lvl?0:1)||b.lv-a.lv||a._r-b._r||ord[a.t]-ord[b.t]);
+  const nNew=Math.min(fresh.length,Math.max(3,len-due.length));
+  let out=due.slice(0,len-nNew).concat(fresh.slice(0,nNew));
+  if(out.length<len){const rest=shuffle(pool.filter(c=>!out.includes(c))).sort((a,b)=>(S.cards[a.id]?S.cards[a.id].b:0)-(S.cards[b.id]?S.cards[b.id].b:0));out=out.concat(rest.slice(0,len-out.length))}
+  return shuffle(out);
+}
+function start(tp){topic=tp;Q=pick(tp?8:S.len,tp);qi=0;score=0;retried=new Set();missed=[];view="ex";show()}
+function codeHTML(c,ans){let h=esc(c.code);if(c.k==="fill")h=h.replace("___",ans?`<span class="blank">${esc(ans)}</span>`:`<span class="blank">___</span>`);return `<pre><code>${h}</code></pre>`}
+function tableHTML(){return `<div class="tblwrap"><table class="df"><thead><tr><th></th>${MINI[0].map((h,i)=>`<th class="${i>1?"n":""}">${h}</th>`).join("")}</tr></thead><tbody>${MINI.slice(1).map((r,ri)=>`<tr><td class="mut">${ri}</td>${r.map((v,i)=>`<td class="${i>1?"n":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="mut" style="margin:0">This is <code>df</code></p>`}
+const isCode=t=>/^(pd|np|df|s|m|sub|sales|sns|ax|plt|fig|stock|summary|int|if)\b|^[\w.]+[\(\[]|^\(/.test(t);
+function show(){
+  cur=Q[qi];answered=false;sel=null;built=[];
+  const c=cur;
+  if(c.k==="mc")c._o=shuffle(c.o.map((t,i)=>({t,i})));
+  if(c.k==="order")c._b=shuffle(c.tk.concat(c.x||[]).map((t,i)=>({t,i})));
+  let body="";
+  if(c.k==="mc")body=`<div class="opts">${c._o.map((o,j)=>`<button class="opt" data-o="${j}" aria-pressed="false">${isCode(o.t)?`<code>${esc(o.t)}</code>`:esc(o.t)}</button>`).join("")}</div>`;
+  if(c.k==="fill")body=`<label class="mut" for="fill">Type the missing part</label><input class="fill" id="fill" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">`;
+  if(c.k==="order")body=`<div class="built" id="built"></div><div class="bank">${c._b.map((b,j)=>`<button class="tok" data-b="${j}">${esc(b.t)}</button>`).join("")}</div>`;
+  app.innerHTML=`
+  <div class="top"><button class="x" id="quit" aria-label="End session">×</button><div class="prog"><b style="width:${100*qi/Q.length}%"></b></div><span class="count">${qi+1} / ${Q.length}</span></div>
+  <span class="chip">${TNAME[c.t]}</span>${c.lv>1?` <span class="chip lv">${LNAME[c.lv]}</span>`:""}
+  <p class="q">${esc(c.q)}</p>
+  ${c.tbl?tableHTML():""}${c.code?codeHTML(c):""}
+  ${body}
+  <div id="fb"></div>
+  <div class="act"><button class="btn" id="check" disabled>Check</button></div>`;
+  const f=$("#fill");if(f){f.addEventListener("input",()=>{$("#check").disabled=!f.value.trim()});f.addEventListener("keydown",e=>{if(e.key==="Enter"&&f.value.trim()){e.preventDefault();act()}})}
+  window.scrollTo(0,0);
+}
+const norm=s=>s.trim().replace(/^['"]|['"]$/g,"").replace(/\(\)$/,"").replace(/^\./,"").replace(/\s+/g,"");
+function correctText(c){if(c.k==="mc")return c.o[0];if(c.k==="fill")return c.code.replace("___",c.a[0]);return c.tk.join(" ")}
+function check(){
+  const c=cur;let ok=false;
+  if(c.k==="mc")ok=c._o[sel].i===0;
+  if(c.k==="fill"){const v=norm($("#fill").value);ok=c.a.some(a=>norm(a)===v);$("#fill").readOnly=true}
+  if(c.k==="order")ok=built.length===c.tk.length&&built.every((j,i)=>c._b[j].t===c.tk[i]);
+  answered=true;
+  const td=today();S.days[td]=S.days[td]||{n:0,c:0};S.days[td].n++;
+  const card=S.cards[c.id]||{b:0,d:td};
+  if(ok){score++;S.days[td].c++;card.b=Math.min(5,card.b+1);card.d=addDays(GAP[card.b])}
+  else{card.b=0;card.d=td;if(!retried.has(c.id)){retried.add(c.id);Q.push(c)}if(!missed.includes(c))missed.push(c)}
+  S.cards[c.id]=card;save();
+  if(c.k==="mc")document.querySelectorAll(".opt").forEach(b=>{const o=c._o[+b.dataset.o];b.disabled=true;if(o.i===0)b.classList.add("ok");else if(+b.dataset.o===sel)b.classList.add("bad")});
+  document.querySelectorAll(".tok").forEach(b=>b.disabled=true);
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><strong>${ok?"Correct":"Not quite – this one will come back"}</strong>${!ok&&c.k!=="mc"?`<pre><code>${esc(correctText(c))}</code></pre>`:""}<div>${c.e}</div>${ok&&c.k==="fill"&&c.a.length>1?`<div class="mut" style="margin-top:6px">Also accepted: ${c.a.slice(1).map(a=>`<code>${esc(a)}</code>`).join(", ")}</div>`:""}</div>`;
+  if(c.k==="fill"&&ok){$("pre").outerHTML=codeHTML(c,c.a[0])}
+  const last=qi>=Q.length-1;
+  $("#check").textContent=last?"See results":"Next";$("#check").disabled=false;
+  $(".prog b").style.width=(100*(qi+1)/Q.length)+"%";$(".count").textContent=`${qi+1} / ${Q.length}`;
+  $("#fb").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+}
+function act(){if(!answered){check();return}qi++;if(qi>=Q.length)summary();else show()}
+function summary(){
+  view="sum";const total=Q.length,st=streak();
+  app.innerHTML=`<div class="sum">
+  <h1>${topic?TNAME[topic]+" done":"Session done"}</h1>
+  <div class="hero"><div class="big">${score}/${total}</div><div><strong>correct answers</strong><div class="mut">${retried.size?`${retried.size} missed the first time and repeated`:"Everything right the first time"} · streak ${st} day${st===1?"":"s"}</div></div></div>
+  ${missed.length?`<h2>Review these</h2><ul class="list">${missed.map(c=>`<li>${esc(c.q)}<br><code>${esc(correctText(c))}</code></li>`).join("")}</ul><p class="mut">They'll come back tomorrow.</p>`:`<p>Clean round. These cards now move to longer gaps.</p>`}
+  <div class="act"><button class="btn" id="home">Done</button></div></div>`;
+  window.scrollTo(0,0);
+}
+/* ---------- backup / restore ---------- */
+function backupPanel(){
+  $("#panel").innerHTML=`<div class="dlg">
+  <strong>Back up</strong>
+  <p class="mut" style="margin:4px 0 8px">Copy this text and keep it in Notes or email it to yourself. Do this every week or two.</p>
+  <textarea id="bk" readonly rows="4">${esc(JSON.stringify(S))}</textarea>
+  <div class="row"><button class="btn" id="copy">Copy backup</button></div>
+  <strong style="display:block;margin-top:18px">Restore</strong>
+  <p class="mut" style="margin:4px 0 8px">Paste a backup here. This replaces the progress on this phone.</p>
+  <textarea id="rs" rows="4" placeholder="Paste backup text" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <p id="rsmsg" class="mut" role="status"></p>
+  <div class="row"><button class="btn ghost" id="close">Close</button><button class="btn" id="restore">Restore</button></div></div>`;
+  $("#panel").scrollIntoView({block:"start"});
+}
+/* ---------- events ---------- */
+app.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.lvl){S.lvl=+t.dataset.lvl;save();home();return}
+  if(t.dataset.len){S.len=+t.dataset.len;save();home();return}
+  if(t.id==="go"){start(null);return}
+  if(t.dataset.topic){start(t.dataset.topic);return}
+  if(t.id==="home"||t.id==="quit"){home();return}
+  if(t.id==="backup"){backupPanel();return}
+  if(t.id==="close"){$("#panel").innerHTML="";return}
+  if(t.id==="copy"){const txt=$("#bk").value;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{t.textContent="Copied ✓"},()=>{$("#bk").focus();$("#bk").select();t.textContent="Selected – tap Copy in the menu"});return}
+  if(t.id==="restore"){const m=$("#rsmsg");try{const n=load($("#rs").value.trim());S=n;save();m.textContent="Restored.";setTimeout(home,700)}catch(err){m.textContent="That doesn't look like a backup from this app. Copy the whole text and try again."}return}
+  if(t.id==="reset"){$("#panel").innerHTML=`<div class="dlg"><strong>Erase all progress and your streak on this phone?</strong><div class="row"><button class="btn ghost" id="close">Keep it</button><button class="btn danger" id="yes">Erase</button></div></div>`;return}
+  if(t.id==="yes"){const l=S.len,v=S.lvl;S=blank();S.len=l;S.lvl=v;save();home();return}
+  if(t.id==="check"){act();return}
+  if(answered)return;
+  if(t.dataset.o!==undefined){sel=+t.dataset.o;document.querySelectorAll(".opt").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));$("#check").disabled=false;return}
+  if(t.dataset.b!==undefined&&!t.closest("#built")){const j=+t.dataset.b;built.push(j);t.classList.add("used");renderBuilt();return}
+  if(t.dataset.r!==undefined){const k=+t.dataset.r;const j=built.splice(k,1)[0];const src=document.querySelector(`.bank [data-b="${j}"]`);if(src)src.classList.remove("used");renderBuilt();return}
+});
+function renderBuilt(){$("#built").innerHTML=built.map((j,k)=>`<button class="tok" data-r="${k}" aria-label="Remove ${esc(cur._b[j].t)}">${esc(cur._b[j].t)}</button>`).join("");$("#check").disabled=!built.length}
+document.addEventListener("keydown",e=>{if(view!=="ex"||cur.k==="fill")return;if(e.key==="Enter"&&!$("#check").disabled){e.preventDefault();act()}});
+home();
+/* ---------- offline + updates ---------- */
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+  const bar=$("#update");
+  const offer=w=>{bar.hidden=false;bar.onclick=()=>{bar.textContent="Updating…";w.postMessage("skip")}};
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+    reg.addEventListener("updatefound",()=>{const w=reg.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)offer(w)})});
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+  }).catch(()=>{});
+  let reloading=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloading)return;reloading=true;location.reload()});
+}
+}
+</script>
+</body>
+</html>
