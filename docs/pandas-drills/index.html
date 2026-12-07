@@ -113,7 +113,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;bord
 <button id="update" hidden>New version available – tap to update</button>
 <script>
 {
-const APP_VERSION="1.1";
+const APP_VERSION="1.2";
 const TOPICS=[["load","Load & look"],["clean","Clean"],["create","Create columns"],["filter","Select & filter"],["sum","Summarise"],["merge","Combine"],["time","Dates & time"],["mpl","Matplotlib"],["sns","Seaborn"],["perf","Speed & Polars"],["err","Errors & gotchas"]];
 const TNAME=Object.fromEntries(TOPICS);
 // mc: o[0] is correct (shuffled on screen). fill: a = accepted answers. order: tk = answer pieces, x = decoys.
@@ -269,7 +269,36 @@ const BANK=[
 {id:"v10",lv:3,t:"perf",k:"fill",q:"Polars: add a Revenue column.",code:"df_pl = df_pl.___(\n    (pl.col('Qty') * pl.col('Price')).alias('Revenue')\n)",a:["with_columns"],e:"In Polars, <code>with_columns</code> plays the role of pandas' <code>df['new'] = …</code>, and <code>alias</code> names the result."},
 {id:"v11",lv:3,t:"perf",k:"mc",q:"Main reason a Polars lazy query on a Parquet file can be much faster than loading it first:",o:["It reads only the columns and rows the query needs","It skips the maths","It uses the internet","It converts data to Excel"],e:"The planner pushes your filters and column choices down into the file read, so less data ever enters memory."},
 {id:"e12",lv:3,t:"err",k:"mc",q:"A reconciliation check says total_a == total_b is False, yet both print 319566500.0. Likely cause and fix?",o:["Tiny floating-point differences, so compare with np.isclose(total_a, total_b)","One of them is text","pandas can't add large numbers","Use is instead of =="],e:"Decimals like 0.1 can't be stored exactly. For money checks, round both sides or use <code>np.isclose</code>."},
-{id:"e13",lv:3,t:"err",k:"mc",q:"After df = df.drop_duplicates(inplace=True), df is None. Why?",o:["With inplace=True the method returns None, and you saved that None into df","drop_duplicates deleted everything","inplace is broken in pandas 3","Duplicates were not found"],e:"Pick one style: <code>df = df.drop_duplicates()</code> (preferred) or <code>df.drop_duplicates(inplace=True)</code> without the assignment."}
+{id:"e13",lv:3,t:"err",k:"mc",q:"After df = df.drop_duplicates(inplace=True), df is None. Why?",o:["With inplace=True the method returns None, and you saved that None into df","drop_duplicates deleted everything","inplace is broken in pandas 3","Duplicates were not found"],e:"Pick one style: <code>df = df.drop_duplicates()</code> (preferred) or <code>df.drop_duplicates(inplace=True)</code> without the assignment."},
+
+// PRACTICE-TEST SET: loan-portfolio data cleaning and analysis (columns: loan_id, customer_id, issue_date, grade, loan_amount, interest_rate, monthly_income, dti, purpose, status)
+{id:"x1",lv:1,t:"clean",k:"fill",q:"interest_rate holds text like '14.50%'. Fill in the blank to turn it into numbers.",code:"df['rate'] = df['interest_rate'].str.___('%', '').astype(float)",a:["replace"],e:"<code>.str.replace('%', '')</code> removes the sign. Only then can <code>astype(float)</code> work."},
+{id:"x2",lv:1,t:"clean",k:"mc",q:"Some loan_amount values were entered as negatives by mistake. Which line counts them?",o:["(df['loan_amount'] < 0).sum()","df['loan_amount'] < 0","df['loan_amount'].count(< 0)","df.where(loan_amount < 0).sum()"],e:"The comparison gives True or False for every row, and <code>sum()</code> counts the Trues. The second option stops before counting and just returns the True/False column."},
+{id:"x3",lv:1,t:"clean",k:"mc",q:"How many rows are repeats of an earlier identical row?",o:["df.duplicated().sum()","df.drop_duplicates().sum()","df.duplicate().count()","df.isdup().sum()"],e:"<code>duplicated()</code> marks every repeat after the first copy as True, so summing counts the extra rows."},
+{id:"x4",lv:1,t:"clean",k:"fill",q:"purpose contains 'Consumer ' (trailing space) and 'consumer'. Make them identical.",code:"df['purpose'] = df['purpose'].str.strip().str.___()",a:["lower"],e:"Strip the spaces, then <code>lower()</code> the case. Check with <code>df['purpose'].value_counts()</code> afterwards."},
+{id:"x5",lv:2,t:"clean",k:"mc",q:"Fill missing monthly_income with the median income of that loan's grade.",o:["df['monthly_income'].fillna(df.groupby('grade')['monthly_income'].transform('median'))","df['monthly_income'].fillna(df.groupby('grade')['monthly_income'].median())","df['monthly_income'].fillna(df['monthly_income'].median('grade'))","df.groupby('grade')['monthly_income'].fillna('median')"],e:"<code>transform</code> returns one value per row, so fillna lines up. <code>.median()</code> returns one value per grade, indexed by grade, so it matches no row and fills nothing."},
+{id:"x6",lv:2,t:"clean",k:"order",q:"Convert issue_date text to dates, turning unreadable values into NaT instead of crashing.",tk:["pd.to_datetime(","df['issue_date'],","errors=","'coerce'",")"],x:["'skip'","format="],e:"<code>errors='coerce'</code> replaces bad values with NaT, which you can then count with <code>isna().sum()</code> and investigate."},
+{id:"x7",lv:2,t:"clean",k:"mc",q:"Cap incomes at their 99th percentile so extreme values stop distorting averages.",o:["df['x'].clip(upper=df['x'].quantile(0.99))","df['x'].clip(df['x'].quantile(0.99))","df['x'].max(0.99)","df['x'].drop(df['x'] > 0.99)"],e:"<code>clip(upper=…)</code> limits the top end. Without <code>upper=</code>, the first argument is the <em>lower</em> bound and would lift every small value up to the cap."},
+{id:"x8",lv:1,t:"create",k:"fill",q:"Add a True/False column flagging defaults (status is 'Charged Off').",code:"df['is_default'] = (df['status'] ___ 'Charged Off')",a:["=="],e:"<code>==</code> compares and gives True/False per row. A single <code>=</code> assigns."},
+{id:"x9",lv:2,t:"create",k:"mc",q:"Label each loan 'high' when dti is above 0.4, otherwise 'low'.",o:["np.where(df['dti'] > 0.4, 'high', 'low')","np.if(df['dti'] > 0.4, 'high', 'low')","df['dti'].if(> 0.4, 'high', 'low')","df.where('dti' > 0.4, 'high')"],e:"<code>np.where(condition, value_if_true, value_if_false)</code> is the vectorised if/else."},
+{id:"x10",lv:2,t:"create",k:"mc",q:"Group income into low / mid / high using your own cut-offs 0, 2 million and 4 million.",o:["pd.cut(df['income'], [0, 2e6, 4e6, np.inf], labels=['low','mid','high'])","pd.qcut(df['income'], [0, 2e6, 4e6], labels=['low','mid','high'])","pd.bucket(df['income'], [0, 2e6, 4e6])","df['income'].cut(labels=['low','mid','high'])"],e:"<code>pd.cut</code> uses edges you choose. <code>pd.qcut</code> splits by rank into equal-sized groups (quantiles) instead. There is no <code>pd.bucket</code>."},
+{id:"x11",lv:1,t:"filter",k:"mc",q:"Keep loans whose purpose is 'car' or 'home_improvement'.",o:["df[df['purpose'].isin(['car', 'home_improvement'])]","df[df['purpose'] == ['car', 'home_improvement']]","df[df['purpose'] in ['car', 'home_improvement']]","df.filter('car', 'home_improvement')"],e:"<code>isin</code> checks each row against a list. <code>in</code> doesn't work on a whole column."},
+{id:"x12",lv:2,t:"filter",k:"mc",q:"Keep only each customer's most recent loan.",o:["df.sort_values('issue_date').drop_duplicates('customer_id', keep='last')","df.sort_values('issue_date').drop_duplicates('customer_id', keep='first')","df.drop_duplicates('customer_id').sort_values('issue_date')","df.groupby('customer_id').max()"],e:"Sort oldest to newest, then keep the <em>last</em> row per customer. <code>keep='first'</code> would keep the oldest loan, and <code>groupby().max()</code> takes the max of every column separately, mixing loans."},
+{id:"x13",lv:2,t:"filter",k:"fill",q:"Show the rows where monthly_income is missing.",code:"df[df['monthly_income'].___()]",a:["isna","isnull"],e:"<code>isna()</code> is True for blanks, and using it inside <code>df[...]</code> keeps those rows."},
+{id:"x14",lv:1,t:"sum",k:"mc",q:"Default rate by grade, where is_default is True/False.",o:["df.groupby('grade')['is_default'].mean()","df.groupby('is_default')['grade'].mean()","df['grade'].mean('is_default')","df.mean(['grade', 'is_default'])"],e:"The mean of True/False values is the share of Trues, which is exactly a rate."},
+{id:"x15",lv:2,t:"sum",k:"fill",q:"Total, average and count of loan_amount per purpose in one step.",code:"df.groupby('purpose')['loan_amount'].___(['sum', 'mean', 'count'])",a:["agg","aggregate"],e:"<code>agg</code> takes a list of functions and returns one column for each."},
+{id:"x16",lv:2,t:"sum",k:"mc",q:"Give every loan its share of its own grade's total loan_amount.",o:["df['loan_amount'] / df.groupby('grade')['loan_amount'].transform('sum')","df['loan_amount'] / df.groupby('grade')['loan_amount'].sum()","df.groupby('grade')['loan_amount'] / 100","df['loan_amount'].share('grade')"],e:"<code>transform('sum')</code> repeats each grade's total on every row, so the division is row by row. Plain <code>.sum()</code> has one value per grade and won't line up."},
+{id:"x17",lv:3,t:"sum",k:"mc",q:"monthly is a Series of totals disbursed each month. Get month-over-month growth in percent.",o:["monthly.pct_change() * 100","monthly.diff() / 100","monthly - monthly.shift(-1)","monthly.growth()"],e:"<code>pct_change()</code> compares each value with the one before. <code>shift(-1)</code> looks at the <em>next</em> row, and <code>diff()</code> gives the change in amounts, not percent."},
+{id:"x18",lv:1,t:"merge",k:"mc",q:"payments and loans both have loan_id. Add each loan's grade to payments, keeping every payment.",o:["payments.merge(loans[['loan_id', 'grade']], on='loan_id', how='left')","payments.merge(loans, on='grade')","payments.join(loans, on='grade')","pd.concat([payments, loans], on='loan_id')"],e:"Merge on the shared key (<code>loan_id</code>). <code>how='left'</code> keeps every payment row. <code>concat</code> stacks tables and has no <code>on</code>."},
+{id:"x19",lv:2,t:"merge",k:"mc",q:"After merging payments onto loans, the total loan_amount became much larger. Most likely cause?",o:["Each loan row was repeated once for every payment it has","merge always inflates numbers","how='left' adds rows","loan_amount is stored as text"],e:"One loan matches many payments, so its row is copied for each one. Total payments per loan first with <code>groupby</code>, then merge, and use <code>validate</code> to catch it."},
+{id:"x20",lv:3,t:"merge",k:"fill",q:"Make pandas raise an error if loan_id is not unique in the loans table.",code:"payments.merge(loans, on='loan_id', ___='many_to_one')",a:["validate"],e:"<code>validate='many_to_one'</code> stops the merge if the right-hand table has duplicate keys, so a silent row explosion can't happen."},
+{id:"x21",lv:1,t:"time",k:"fill",q:"Get the month number of each issue date (already a datetime column).",code:"df['issue_date'].dt.___",a:["month"],e:"The <code>.dt</code> accessor exposes date parts: <code>.year</code>, <code>.month</code>, <code>.day</code>, <code>.dayofweek</code>."},
+{id:"x22",lv:2,t:"time",k:"mc",q:"Total loan_amount disbursed per calendar month. issue_date is a datetime column, not the index.",o:["df.groupby(df['issue_date'].dt.to_period('M'))['loan_amount'].sum()","df.resample('ME')['loan_amount'].sum()","df.groupby('issue_date.month')['loan_amount'].sum()","df['issue_date'].month.sum()"],e:"Group by the month period. <code>resample</code> only works on a date index, unless you pass <code>on='issue_date'</code>."},
+{id:"x23",lv:3,t:"time",k:"mc",q:"You need loans with no payment in the last 90 days. What's the first step?",o:["payments.groupby('loan_id')['pay_date'].max()","payments['pay_date'].max()","payments.sort_values('loan_id').last()","payments.groupby('pay_date')['loan_id'].max()"],e:"Find each loan's most recent payment date, then compare it with the cut-off date. The overall max would only give one date for the whole table."},
+{id:"x24",lv:2,t:"perf",k:"fill",q:"Polars: keep loans with dti above 0.4.",code:"df_pl.___(pl.col('dti') > 0.4)",a:["filter"],e:"In Polars you call <code>filter</code> with an expression. There is no <code>df[condition]</code> shortcut like in pandas."},
+{id:"x25",lv:3,t:"perf",k:"mc",q:"Polars: default rate by grade.",o:["df_pl.group_by('grade').agg(pl.col('is_default').mean())","df_pl.groupby('grade')['is_default'].mean()","df_pl.group_by('grade').mean('is_default')","df_pl.agg('grade', pl.mean('is_default'))"],e:"Polars uses <code>group_by</code> and <code>agg</code> with expressions. The pandas-style bracket form doesn't exist there."},
+{id:"x26",lv:1,t:"err",k:"mc",q:"df['rate'].astype(float) fails with: could not convert string to float: '14.50%'. What's wrong?",o:["The text still contains a % sign, so strip it first","astype only works on whole numbers","The column is empty","pandas needs updating"],e:"Look at the exact value in the error message. Clean the text with <code>.str.replace('%', '')</code> and convert afterwards."},
+{id:"x27",lv:2,t:"err",k:"mc",q:"2,400 rows, 70 blank incomes. What does df['monthly_income'].mean() do with the blanks?",o:["Skips them and averages the other 2,330 rows","Counts them as zero","Raises an error","Fills them with the median first"],e:"<code>mean()</code> skips missing values by default. Check how many are blank first, because skipping silently is fine only if the blanks aren't hiding a pattern."}
 ];
 const MINI=[["Branch","Item","Qty","Price"],["Bayangol","Vitamin C",3,15000],["Khan-Uul","Paracetamol",10,3500],["Bayangol","Paracetamol",5,3500],["Sukhbaatar","Vitamin C",2,15000],["Khan-Uul","Omeprazole",4,8900]];
 const LEVELS=[[1,"Beginner"],[2,"Intermediate"],[3,"Advanced"]];
@@ -284,7 +313,7 @@ const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Str
 const today=()=>dkey(new Date());
 const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const blank=()=>({v:1,cards:{},days:{},len:12,lvl:1,at:0});
+const blank=()=>({v:1,cards:{},days:{},len:12,lvl:1,at:0,tests:[]});
 let S=blank(),storeOK=true;
 function load(raw){const p=JSON.parse(raw);if(!p||typeof p!=="object"||!p.cards||!p.days)throw new Error("bad");return Object.assign(blank(),p)}
 try{const raw=localStorage.getItem(KEY);if(raw)S=load(raw)}catch(e){storeOK=false}
@@ -299,7 +328,7 @@ const mastery=t=>mastOf(BANK.filter(c=>c.t===t&&inLvl(c)));
 const lvlMastery=l=>mastOf(BANK.filter(c=>c.lv===l));
 function dueCount(){const td=today();return BANK.filter(c=>inLvl(c)&&S.cards[c.id]&&S.cards[c.id].d<=td).length}
 function home(){
-  view="home";
+  view="home";testMode=false;
   const st=streak(),td=today(),due=dueCount(),fresh=BANK.filter(c=>inLvl(c)&&!S.cards[c.id]).length;
   const strip=[];for(let i=13;i>=0;i--){const k=addDays(-i),r=S.days[k];const cls=!r?"":(r.n>=S.len?"on":"part");strip.push(`<i class="${cls}${i===0?" today":""}" title="${k}${r?": "+r.n+" done":""}"></i>`)}
   const doneToday=S.days[td]?S.days[td].n:0;
@@ -319,6 +348,9 @@ function home(){
     ${[[8,"≈ 8 min"],[12,"≈ 12 min"],[18,"≈ 18 min"]].map(([n,l])=>`<button data-len="${n}" aria-pressed="${S.len===n}">${n} · ${l}</button>`).join("")}
   </div>
   <button class="btn" id="go">${doneToday?"Another round":"Start today's session"}</button>
+  <h2>Practice test</h2>
+  <p class="mut" style="margin:0 0 10px">${TEST_LEN} mixed questions across all topics up to ${LNAME[S.lvl]}. No hints and no feedback until the end, then a score by topic.${lastTest()}</p>
+  <button class="btn ghost" id="test">Take a practice test</button>
   <h2>Practise one topic</h2>
   <ul class="topics">${TOPICS.map(([k,n])=>{const m=mastery(k);return `<li><button data-topic="${k}"><span>${n}</span><span class="pct">${m}% mastered</span><span class="bar"><b style="width:${m}%"></b></span></button></li>`}).join("")}</ul>
   <p class="mut" style="margin-top:10px">Topic mastery counts every exercise up to ${LNAME[S.lvl]}. Lower levels keep coming back for review.</p>
@@ -327,6 +359,7 @@ function home(){
   <div id="panel"></div>`;
 }
 /* ---------- session ---------- */
+let testMode=false,testStart=0,tres=[];
 let view="home",Q=[],qi=0,cur=null,answered=false,sel=null,built=[],score=0,retried=new Set(),topic=null,missed=[];
 function pick(len,tp){
   const td=today(),pool=BANK.filter(c=>inLvl(c)&&(!tp||c.t===tp));
@@ -362,7 +395,35 @@ function show(){
   ${body}
   <div id="fb"></div>
   <div class="act"><button class="btn" id="check" disabled>Check</button></div>`;
+  if(testMode)$("#check").textContent=qi>=Q.length-1?"Finish":"Next";
   const f=$("#fill");if(f){f.addEventListener("input",()=>{$("#check").disabled=!f.value.trim()});f.addEventListener("keydown",e=>{if(e.key==="Enter"&&f.value.trim()){e.preventDefault();act()}})}
+  window.scrollTo(0,0);
+}
+/* ---------- practice test ---------- */
+const TEST_LEN=20;
+function lastTest(){const t=S.tests||[];if(!t.length)return"";const l=t[t.length-1],b=Math.max(...t.map(x=>Math.round(100*x.s/x.n)));return` Last: ${l.s}/${l.n} on ${l.d} · best ${b}%.`}
+function pickTest(n){
+  const pool=BANK.filter(inLvl),by={};
+  TOPICS.forEach(([k])=>{by[k]=shuffle(pool.filter(c=>c.t===k))});
+  const out=[];let more=true;
+  while(out.length<n&&more){more=false;for(const k of shuffle(TOPICS.map(x=>x[0]))){if(by[k].length&&out.length<n){out.push(by[k].pop());more=true}}}
+  return shuffle(out);
+}
+function startTest(){testMode=true;topic=null;Q=pickTest(TEST_LEN);qi=0;score=0;retried=new Set();missed=[];tres=[];testStart=Date.now();view="ex";show()}
+function testSummary(){
+  view="sum";const total=Q.length,sec=Math.round((Date.now()-testStart)/1000),by={};
+  tres.forEach(r=>{const b=by[r.c.t]=by[r.c.t]||[0,0];b[1]++;if(r.ok)b[0]++});
+  const prev=(S.tests||[]).slice(-1)[0];
+  S.tests=(S.tests||[]).concat({d:today(),s:score,n:total,sec,by}).slice(-30);save();
+  const pct=Math.round(100*score/total),wrong=tres.filter(r=>!r.ok).map(r=>r.c);
+  const rows=Object.entries(by).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
+  const cmp=prev?` · last time ${Math.round(100*prev.s/prev.n)}%`:"";
+  app.innerHTML=`<div class="sum">
+  <h1>Practice test done</h1>
+  <div class="hero"><div class="big">${score}/${total}</div><div><strong>${pct}% correct</strong><div class="mut">${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")} minutes${cmp}</div></div></div>
+  <h2>By topic (weakest first)</h2><ul class="list">${rows.map(([k,[a,b]])=>`<li>${TNAME[k]}: ${a}/${b}</li>`).join("")}</ul>
+  ${wrong.length?`<h2>Review these</h2><ul class="list">${wrong.map(c=>`<li>${esc(c.q)}${c.code?`<br><code>${esc(correctText(c))}</code>`:c.k==="mc"?`<br><code>${esc(c.o[0])}</code>`:`<br><code>${esc(correctText(c))}</code>`}<br><span class="mut">${c.e}</span></li>`).join("")}</ul><p class="mut">Missed questions are back in your daily drills from today.</p>`:`<p>Perfect score. Nothing to review.</p>`}
+  <div class="act"><div class="row"><button class="btn ghost" id="home">Done</button><button class="btn" id="test">Another test</button></div></div></div>`;
   window.scrollTo(0,0);
 }
 const norm=s=>s.trim().replace(/^['"]|['"]$/g,"").replace(/\(\)$/,"").replace(/^\./,"").replace(/\s+/g,"");
@@ -372,6 +433,7 @@ function check(){
   if(c.k==="mc")ok=c._o[sel].i===0;
   if(c.k==="fill"){const v=norm($("#fill").value);ok=c.a.some(a=>norm(a)===v);$("#fill").readOnly=true}
   if(c.k==="order")ok=built.length===c.tk.length&&built.every((j,i)=>c._b[j].t===c.tk[i]);
+  if(testMode){tres.push({c,ok});if(ok)score++;else{const t0=today(),cd=S.cards[c.id]||{b:0,d:t0};cd.b=0;cd.d=t0;S.cards[c.id]=cd;save()}answered=true;qi++;if(qi>=Q.length)testSummary();else show();return}
   answered=true;
   const td=today();S.days[td]=S.days[td]||{n:0,c:0};S.days[td].n++;
   const card=S.cards[c.id]||{b:0,d:td};
@@ -417,6 +479,7 @@ app.addEventListener("click",e=>{
   if(t.dataset.lvl){S.lvl=+t.dataset.lvl;save();home();return}
   if(t.dataset.len){S.len=+t.dataset.len;save();home();return}
   if(t.id==="go"){start(null);return}
+  if(t.id==="test"){startTest();return}
   if(t.dataset.topic){start(t.dataset.topic);return}
   if(t.id==="home"||t.id==="quit"){home();return}
   if(t.id==="backup"){backupPanel();return}
