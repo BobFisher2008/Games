@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d6a86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Python Lab">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Python Data Practice Lab</title>
+<meta name="claude:search" content="An interactive Python practice app for learning data analytics by doing. Short lessons from variables and loops to pandas, data cleaning and Matplotlib charts, each with an in-browser code editor that runs real Python and checks your answer, plus a quiz. Includes a 12-week learning roadmap, progress tracking and a free playground. Similar to a bite-sized coding lesson app or an online Python course with exercises.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: lab-notebook tool. Header + left lesson rail + work area. Ink blue accent, amber for "your turn", dark code panels in both themes. */
+:root{--bg:#f2f4f1;--surface:#fff;--ink:#17202a;--muted:#5a6570;--line:#dbe0da;--accent:#1d6a86;--accent-ink:#fff;--amber:#b97b0c;--amber-soft:#fbf1dc;--ok:#2d7a4c;--ok-soft:#e3f2e8;--bad:#b13e2c;--bad-soft:#f9e5e1;--code-bg:#0f1720;--code-ink:#e3eaf1;--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1318;--surface:#161d25;--ink:#e5eaef;--muted:#98a4b0;--line:#26303a;--accent:#62b4d3;--accent-ink:#0a1217;--amber:#e2a740;--amber-soft:#2a2214;--ok:#5fc08b;--ok-soft:#14261c;--bad:#e5806c;--bad-soft:#2c1814;--code-bg:#0a0f14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1318;--surface:#161d25;--ink:#e5eaef;--muted:#98a4b0;--line:#26303a;--accent:#62b4d3;--accent-ink:#0a1217;--amber:#e2a740;--amber-soft:#2a2214;--ok:#5fc08b;--ok-soft:#14261c;--bad:#e5806c;--bad-soft:#2c1814;--code-bg:#0a0f14;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+code{font-family:var(--mono);font-size:.88em;background:color-mix(in srgb,var(--accent) 12%,transparent);padding:.1em .35em;border-radius:4px}
+button{font:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px 16px;padding:max(10px,env(safe-area-inset-top)) 16px 10px;flex-wrap:wrap}
+.pill.offbtn{cursor:pointer;background:var(--surface);color:var(--ink);font:inherit}
+.pill.offbtn.done{border-color:var(--ok);color:var(--ok);cursor:default}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 18px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.1rem}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--mono);font-size:.8rem}
+.tabs{display:flex;gap:4px}
+.tabs a{padding:6px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
+.tabs a.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--ink)}
+.stats{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.ready{background:var(--ok)}.dot.busy,.dot.loading{background:var(--amber)}.dot.error{background:var(--bad)}
+</style>
+<header class="top">
+  <div class="brand"><span class="mark">py</span>Python Data Practice Lab</div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#roadmap" data-tab="roadmap">Roadmap</a>
+    <a href="#l1" data-tab="lesson">Lessons</a>
+    <a href="#playground" data-tab="playground">Playground</a>
+  </nav>
+  <div class="stats">
+    <span class="pill" id="progPill">0 / 19 lessons</span>
+    <span class="pill" id="streakPill">0-day streak</span>
+    <button class="pill offbtn" id="offBtn" type="button">Save for offline</button>
+    <span class="pill" title="The Python engine runs inside this page"><span class="dot loading" id="pyDot"></span><span id="pyText">Python loading…</span></span>
+  </div>
+</header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+.road-head{display:grid;gap:8px;max-width:70ch;margin-bottom:24px}
+.road-head h1{font-size:2rem}.road-head p{margin:0;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:28px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rule b{display:block;font-family:var(--display);margin-bottom:4px}
+.rule p{margin:0;font-size:.92rem;color:var(--muted)}
+.phases{display:grid;gap:12px}
+.phase{display:grid;grid-template-columns:120px 1fr;gap:16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:16px 18px}
+.phase.app{border-left-color:var(--accent)}.phase.beyond{border-left-color:var(--amber)}
+.phase .wk{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+.phase h3{font-size:1.15rem;margin-bottom:6px}
+.phase ul{margin:6px 0 0;padding-left:18px}.phase li{margin:2px 0}
+.phase .ms{margin-top:10px;font-size:.92rem;background:var(--amber-soft);border-radius:8px;padding:8px 12px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px;max-width:320px}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.phase .go{margin-top:10px;display:inline-block;color:var(--accent);font-weight:600;text-decoration:none}
+@media (max-width:640px){.phase{grid-template-columns:1fr;gap:4px}}
+</style>
+<section class="view" id="v-roadmap">
+<div class="wrap">
+  <div class="road-head">
+    <h1>Your 12-week plan to Python for data analytics</h1>
+    <p>About 45 minutes a day, 5 days a week. Weeks 1–7 happen inside this app. Weeks 8–12 move you onto your own computer and your own data, where the real skill is built.</p>
+    <p>On your phone: tap <b>Save for offline</b> once while online. After that every lesson runs with no connection.</p>
+  </div>
+  <div class="rules">
+    <div class="rule"><b>The daily 45</b><p>10 min: redo yesterday's exercise from memory. 25 min: one new lesson. 10 min: try the same idea on a file from work.</p></div>
+    <div class="rule"><b>The 20-minute rule</b><p>Stuck for 20 minutes? Open the hint, then the solution. Type it out yourself, then come back tomorrow and solve it blind.</p></div>
+    <div class="rule"><b>Read errors from the bottom</b><p>The last line of an error names the problem. This app translates the common ones into plain English for you.</p></div>
+    <div class="rule"><b>Type, never paste</b><p>Your fingers learn the syntax. Copying feels faster, and you forget it within a day.</p></div>
+  </div>
+  <div class="phases" id="phases">
+    <div class="phase app"><div class="wk">Weeks 1–2</div><div><h3>Python basics</h3>Variables, numbers, text, lists, dictionaries, if-statements, loops, functions. Lessons 1–8.
+      <div class="ms">Milestone: write a function that takes cost and price and returns the margin %.</div><div class="bar"><i data-mod="1"></i></div><a class="go" href="#l1">Start lesson 1 →</a></div></div>
+    <div class="phase app"><div class="wk">Weeks 3–4</div><div><h3>pandas core</h3>DataFrames, selecting and filtering rows, new columns, groupby, sorting and top-N. Lessons 9–13.
+      <div class="ms">Milestone: total sales by branch and the top 5 products, from a table you built.</div><div class="bar"><i data-mod="2"></i></div><a class="go" href="#l9">Go to lesson 9 →</a></div></div>
+    <div class="phase app"><div class="wk">Week 5</div><div><h3>Real-world data work</h3>Missing values and messy text, merging two tables, reading CSV files and dates. Lessons 14–16.
+      <div class="ms">Milestone: clean a messy export (extra spaces, blanks, mixed capitals) in under 10 lines.</div><div class="bar"><i data-mod="3"></i></div><a class="go" href="#l14">Go to lesson 14 →</a></div></div>
+    <div class="phase app"><div class="wk">Week 6</div><div><h3>Charts with Matplotlib</h3>Line charts for trends, bar charts for comparisons, titles and labels. Lessons 17–18.
+      <div class="ms">Milestone: one chart a manager understands in five seconds without you explaining it.</div><div class="bar"><i data-mod="4"></i></div><a class="go" href="#l17">Go to lesson 17 →</a></div></div>
+    <div class="phase app"><div class="wk">Week 7</div><div><h3>Capstone: sales report</h3>Combine everything into one script: revenue, winners, a chart and a printed summary. Lesson 19.
+      <div class="ms">Milestone: rebuild the capstone on a real export from your own system.</div><div class="bar"><i data-mod="5"></i></div><a class="go" href="#l19">Go to the capstone →</a></div></div>
+    <div class="phase beyond"><div class="wk">Weeks 8–9</div><div><h3>Move to your own computer</h3>
+      <ul><li>Install Anaconda, open Jupyter Notebook, run your capstone there.</li>
+      <li>Learn <code>pd.read_excel()</code>, <code>pivot_table()</code> and <code>to_excel()</code>, the three you'll use every week.</li>
+      <li>Free extra practice: Kaggle Learn's "Python" and "Pandas" courses.</li></ul>
+      <div class="ms">Milestone: automate one report you currently build by hand in Excel.</div></div></div>
+    <div class="phase beyond"><div class="wk">Weeks 10–12</div><div><h3>Dates, SQL and a portfolio project</h3>
+      <ul><li>Time series: <code>resample()</code>, rolling averages, month-over-month growth.</li>
+      <li>SQL basics (SELECT, WHERE, GROUP BY, JOIN): the same ideas as pandas, in database form.</li>
+      <li>One public project on a dataset you care about, for example a loan-default or sales-forecast analysis, written up in a notebook.</li></ul>
+      <div class="ms">Milestone: a project on GitHub you could walk an interviewer through.</div></div></div>
+  </div>
+</div>
+</section>
+
+<style>
+.lesson-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;max-width:1240px;margin:0 auto;padding:20px}
+.rail{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding-right:4px}
+.rail h4{font-family:var(--display);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.rail h4:first-child{margin-top:0}
+.rail a{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:.92rem}
+.rail a:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.rail a.on{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:600}
+.rail .n{font-family:var(--mono);font-size:.75rem;color:var(--muted);min-width:20px}
+.rail .tick{margin-left:auto;color:var(--ok);font-weight:700}
+.railsel{display:none;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;margin-bottom:12px}
+@media (max-width:860px){.lesson-grid{grid-template-columns:1fr}.rail{display:none}.railsel{display:block}}
+</style>
+<section class="view" id="v-lesson">
+<div class="lesson-grid">
+  <nav class="rail" id="rail" aria-label="Lessons"></nav>
+  <div>
+    <label class="sr" for="railsel" style="position:absolute;left:-9999px">Choose a lesson</label>
+    <select class="railsel" id="railsel"></select>
+    <div id="lessonBody"></div>
+  </div>
+</div>
+</section>
+
+<style>
+.l-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:14px}
+.l-head h2{font-size:1.7rem}
+.l-head .meta{color:var(--muted);font-size:.88rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.card > h3{font-size:1.05rem;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card .tag{font-family:var(--mono);font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.card.turn{border-color:color-mix(in srgb,var(--amber) 50%,var(--line));box-shadow:0 0 0 3px var(--amber-soft)}
+.card.turn .tag{background:var(--amber-soft);color:var(--amber)}
+.learn p{margin:0 0 10px;max-width:72ch}.learn ul{margin:0 0 10px;padding-left:20px;max-width:72ch}
+.sample{font-size:.8rem;color:var(--muted);margin:-2px 0 8px}
+pre.code,textarea.code{display:block;width:100%;margin:0;background:var(--code-bg);color:var(--code-ink);font:14px/1.55 var(--mono);border-radius:10px;padding:14px 16px;overflow:auto;tab-size:4;white-space:pre;border:1px solid transparent}
+textarea.code{resize:vertical;min-height:180px;outline:none}
+textarea.code:focus{border-color:var(--amber)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:8px;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.go{background:var(--amber);border-color:var(--amber);color:#1b1305;font-weight:600}
+.btn[disabled]{opacity:.55;cursor:wait}
+.kbd{font-size:.78rem;color:var(--muted)}
+.keys{display:none;gap:6px;overflow-x:auto;padding:6px 0 2px;-webkit-overflow-scrolling:touch}
+.keys button{flex:0 0 auto;min-width:40px;height:36px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font:600 15px var(--mono)}
+@media (hover:none) and (pointer:coarse){.keys{display:flex}.kbd{display:none}}
+.out{margin-top:10px;display:grid;gap:8px}
+.out pre{margin:0;background:color-mix(in srgb,var(--ink) 5%,var(--surface));border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:13.5px/1.5 var(--mono);white-space:pre-wrap;overflow:auto;max-height:340px}
+.out .lbl{font-size:.75rem;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.out img{max-width:100%;background:#fff;border-radius:8px;border:1px solid var(--line)}
+.verdict{border-radius:10px;padding:10px 14px;font-weight:500}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}.verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.verdict small{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.hintbox{margin-top:10px;background:var(--amber-soft);border-radius:10px;padding:10px 14px;font-size:.94rem}
+.quiz .q{font-weight:600;margin-bottom:10px}
+.quiz .opts{display:grid;gap:8px}
+.quiz .opt{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:9px}
+.quiz .opt:hover{border-color:var(--accent)}
+.quiz .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.quiz .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.quiz .why{margin-top:10px;font-size:.94rem;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+</style>
+
+<style>
+.pg-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.pg-head h1{font-size:1.7rem;margin-bottom:4px}.pg-head p{margin:0 0 14px;color:var(--muted);max-width:70ch}
+#pgCode{min-height:320px}
+</style>
+<section class="view" id="v-playground">
+<div class="wrap">
+  <div class="pg-head"><h1>Playground</h1><p>Free space to experiment. pandas and Matplotlib load automatically the first time you import them. Your code here is kept in this browser.</p></div>
+  <div class="card">
+    <label for="pgCode" style="position:absolute;left:-9999px">Playground code</label>
+    <textarea class="code" id="pgCode" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div class="keys" data-for="pgCode"></div>
+    <div class="btns">
+      <button class="btn primary" id="pgRun">▶ Run</button>
+      <button class="btn" id="pgSample">Insert sample sales table</button>
+      <button class="btn" id="pgClear">Clear</button>
+      <span class="kbd">Ctrl / ⌘ + Enter runs the code</span>
+    </div>
+    <div class="out" id="pgOut"></div>
+  </div>
+</div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const DATA = `import pandas as pd
+
+# Sample data, made up for practice: 4 days of pharmacy sales
+sales = pd.DataFrame({
+    "date":    ["2026-10-01", "2026-10-01", "2026-10-02", "2026-10-02",
+                "2026-10-03", "2026-10-03", "2026-10-04", "2026-10-04"],
+    "branch":  ["Bayanzurkh", "Sukhbaatar", "Bayanzurkh", "Khan-Uul",
+                "Sukhbaatar", "Khan-Uul", "Bayanzurkh", "Sukhbaatar"],
+    "product": ["Paracetamol", "Vitamin C", "Amoxicillin", "Paracetamol",
+                "Ibuprofen", "Vitamin C", "Ibuprofen", "Paracetamol"],
+    "units":   [120, 45, 30, 80, 60, 25, 55, 95],
+    "price":   [3500, 8900, 12500, 3500, 5200, 8900, 5200, 3500],
+})
+`;
+
+const MODULES = {1:"Python basics",2:"pandas core",3:"Real-world data",4:"Charts",5:"Capstone"};
+
+const L = [
+{id:1,mod:1,title:"Variables and print",min:8,
+learn:`<p>A <b>variable</b> is a labelled box that holds a value. The <code>=</code> sign means "put this value in the box". It does not mean "equals" like in maths.</p>
+<p>Text goes inside quotes (<code>"Paracetamol"</code>). Numbers don't (<code>3500</code>). <code>print()</code> shows a value on screen so you can see what's inside the box.</p>`,
+example:`product = "Paracetamol 500mg"
+price = 3500
+
+print(product)
+print(price)
+print("Price in MNT:", price)`,
+task:`Create a variable <code>branch</code> holding the text <b>Bayanzurkh</b>, and a variable <code>units_sold</code> holding the number <b>120</b>. Print both.`,
+starter:`# Fill in the two values after the = signs
+branch =
+units_sold =
+
+print(branch)
+print(units_sold)`,
+check:`ok = ns.get("branch") == "Bayanzurkh" and ns.get("units_sold") == 120
+msg = "Both variables are set correctly." if ok else 'branch must be text in quotes: "Bayanzurkh". units_sold must be the number 120 with no quotes.'`,
+hint:`Text needs quotes, numbers don't: <code>branch = "Bayanzurkh"</code>.`,
+solution:`branch = "Bayanzurkh"
+units_sold = 120
+
+print(branch)
+print(units_sold)`,
+quiz:{q:"What does price = 3500 do?",opts:["Checks whether price equals 3500","Stores 3500 in a variable named price","Prints 3500","Creates text that says 3500"],a:1,why:"A single = assigns a value. Comparing uses a double ==, which you'll meet in lesson 6."}},
+
+{id:2,mod:1,title:"Numbers and maths",min:8,
+learn:`<p>Python is a calculator: <code>+</code> <code>-</code> <code>*</code> (multiply) <code>/</code> (divide) and <code>**</code> (power). Brackets work like in school maths.</p>
+<p>You can do maths with variables, and store the result in a new variable. <code>round(x, 2)</code> rounds to 2 decimal places.</p>`,
+example:`price = 3500
+qty = 12
+revenue = price * qty
+print(revenue)
+
+cost = 2600
+margin_pct = (price - cost) / price * 100
+print(round(margin_pct, 1))`,
+task:`A box of Vitamin C costs <code>price = 4200</code> MNT and you sold <code>qty = 35</code>. The customer got a 10% discount. Calculate <code>revenue</code> after discount and print it.`,
+starter:`price = 4200
+qty = 35
+
+# 10% off means the customer pays 90% (0.9)
+revenue =
+
+print(revenue)`,
+check:`r = ns.get("revenue")
+ok = isinstance(r, (int, float)) and abs(r - 132300) < 0.01
+msg = "Correct: 132,300 MNT." if ok else "Expected 132300. Multiply price by qty, then by 0.9."`,
+hint:`<code>revenue = price * qty * 0.9</code>`,
+solution:`price = 4200
+qty = 35
+revenue = price * qty * 0.9
+print(revenue)`,
+quiz:{q:"What is (8000 - 6000) / 8000 * 100?",opts:["2000","0.25","25.0","75.0"],a:2,why:"Brackets first: 2000. Then 2000 / 8000 = 0.25, then × 100 = 25.0. That is the margin % formula."}},
+
+{id:3,mod:1,title:"Text (strings)",min:10,
+learn:`<p>Text values are called <b>strings</b>. They come with built-in tools called <b>methods</b>, used with a dot: <code>name.upper()</code>, <code>name.lower()</code>, <code>name.strip()</code> (removes extra spaces), <code>name.title()</code>.</p>
+<p>An <b>f-string</b> builds text from variables: put <code>f</code> before the quote and variables inside <code>{ }</code>. You'll use this constantly for report lines.</p>`,
+example:`product = "  amoxicillin  "
+clean = product.strip().title()
+print(clean)
+
+units = 42
+print(f"{clean}: {units} units sold")
+print(len(clean), "letters")`,
+task:`Using <code>product</code> and <code>units</code>, create <code>label</code> that reads exactly <b>IBUPROFEN 400MG: 58 units</b>. Use <code>.upper()</code> and an f-string.`,
+starter:`product = "ibuprofen 400mg"
+units = 58
+
+label =
+
+print(label)`,
+check:`ok = ns.get("label") == "IBUPROFEN 400MG: 58 units"
+msg = "Exactly right." if ok else 'label should be exactly "IBUPROFEN 400MG: 58 units". Check the colon, the spaces and the word units.'`,
+hint:`<code>label = f"{product.upper()}: {units} units"</code>`,
+solution:`product = "ibuprofen 400mg"
+units = 58
+label = f"{product.upper()}: {units} units"
+print(label)`,
+quiz:{q:'What does "  Khan-Uul ".strip() give?',opts:['"Khan-Uul"','"KHAN-UUL"','"  Khan-Uul "','"khan-uul"'],a:0,why:"strip() removes spaces from both ends only. This fixes many messy exports."}},
+
+{id:4,mod:1,title:"Lists",min:10,
+learn:`<p>A <b>list</b> holds many values in order, inside square brackets: <code>[120, 95, 143]</code>.</p>
+<ul><li>Positions start at <b>0</b>: <code>sales[0]</code> is the first item, <code>sales[-1]</code> the last.</li>
+<li><code>len()</code> counts items, <code>sum()</code> adds them, <code>max()</code> and <code>min()</code> find extremes.</li>
+<li><code>.append(x)</code> adds an item to the end.</li></ul>`,
+example:`sales = [120, 95, 143]
+print(sales[0], sales[-1])
+sales.append(110)
+print(sales)
+print("Days:", len(sales), "Total:", sum(sales))`,
+task:`From <code>daily_sales</code>, create <code>total</code> (sum), <code>best_day</code> (largest value) and <code>average</code> (total divided by number of days). Print all three.`,
+starter:`daily_sales = [210, 185, 260, 198, 240]
+
+total =
+best_day =
+average =
+
+print(total, best_day, average)`,
+check:`ok = ns.get("total") == 1093 and ns.get("best_day") == 260 and abs(float(ns.get("average", 0)) - 218.6) < 0.001
+msg = "Total 1093, best day 260, average 218.6." if ok else "Use sum(daily_sales), max(daily_sales), and total / len(daily_sales)."`,
+hint:`<code>average = total / len(daily_sales)</code>`,
+solution:`daily_sales = [210, 185, 260, 198, 240]
+total = sum(daily_sales)
+best_day = max(daily_sales)
+average = total / len(daily_sales)
+print(total, best_day, average)`,
+quiz:{q:"stock = [5, 8, 2]. What is stock[1]?",opts:["5","8","2","An error"],a:1,why:"Counting starts at 0, so position 1 is the second item."}},
+
+{id:5,mod:1,title:"Dictionaries",min:10,
+learn:`<p>A <b>dictionary</b> pairs a <b>key</b> with a <b>value</b>, like a price list: <code>{"Paracetamol": 3500}</code>. You look things up by key, not position.</p>
+<ul><li>Read: <code>prices["Paracetamol"]</code></li><li>Add or change: <code>prices["Ibuprofen"] = 5200</code></li><li>All pairs: <code>prices.items()</code></li></ul>
+<p>Worth knowing: a pandas table is basically a dictionary of columns. You'll see this in lesson 9.</p>`,
+example:`stock = {"Paracetamol": 340, "Amoxicillin": 85}
+print(stock["Paracetamol"])
+stock["Vitamin C"] = 60
+stock["Amoxicillin"] = 70
+print(stock)`,
+task:`Add <b>Ibuprofen</b> at <b>5200</b> to <code>prices</code>, and change the price of <b>Vitamin C</b> to <b>9500</b>. Print the dictionary.`,
+starter:`prices = {"Paracetamol": 3500, "Vitamin C": 8900, "Amoxicillin": 12500}
+
+# your two lines here
+
+
+print(prices)`,
+check:`ok = ns.get("prices") == {"Paracetamol": 3500, "Vitamin C": 9500, "Amoxicillin": 12500, "Ibuprofen": 5200}
+msg = "Price list updated." if ok else 'Expected 4 products, with "Vitamin C" at 9500 and "Ibuprofen" at 5200. Keys must match spelling and capitals exactly.'`,
+hint:`<code>prices["Ibuprofen"] = 5200</code>. Changing works the same way.`,
+solution:`prices = {"Paracetamol": 3500, "Vitamin C": 8900, "Amoxicillin": 12500}
+prices["Ibuprofen"] = 5200
+prices["Vitamin C"] = 9500
+print(prices)`,
+quiz:{q:"How do you get the value for the key \"Amoxicillin\"?",opts:['prices(Amoxicillin)','prices["Amoxicillin"]','prices.Amoxicillin()','prices[2]'],a:1,why:"Square brackets with the key in quotes. Dictionaries have no positions to count."}},
+
+{id:6,mod:1,title:"Decisions with if",min:12,
+learn:`<p><code>if</code> runs code only when a condition is true. Comparisons: <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code> <code>==</code> (equal) <code>!=</code> (not equal).</p>
+<p>Two rules beginners trip on: the line ends with a <b>colon</b>, and the code inside is <b>indented by 4 spaces</b>. <code>elif</code> checks another condition; <code>else</code> catches everything left.</p>`,
+example:`days_to_expiry = 25
+
+if days_to_expiry < 30:
+    print("Discount it")
+elif days_to_expiry < 90:
+    print("Move to front shelf")
+else:
+    print("Fine")`,
+task:`Set <code>status</code> to <b>"Reorder"</b> if stock is below 50, <b>"Watch"</b> if below 100, otherwise <b>"OK"</b>. Use if / elif / else, then print status.`,
+starter:`stock = 45
+
+# write your if / elif / else here
+
+
+print(status)`,
+check:`ok = ns.get("status") == "Reorder" and "elif" in src and "else" in src
+msg = "Correct: 45 is below 50, so Reorder. Try changing stock to 80 and 300 and run again." if ok else 'With stock = 45, status should be "Reorder". Make sure you used if, elif and else.'`,
+hint:`<pre class="code">if stock &lt; 50:
+    status = "Reorder"
+elif stock &lt; 100:
+    ...</pre>`,
+solution:`stock = 45
+
+if stock < 50:
+    status = "Reorder"
+elif stock < 100:
+    status = "Watch"
+else:
+    status = "OK"
+
+print(status)`,
+quiz:{q:"Which line is written correctly?",opts:["if stock = 50:","if stock == 50","if stock == 50:","if (stock == 50) then:"],a:2,why:"Compare with == and end the line with a colon."}},
+
+{id:7,mod:1,title:"Loops with for",min:12,
+learn:`<p>A <code>for</code> loop repeats code once for each item. The variable after <code>for</code> holds the current item.</p>
+<p>Looping over a dictionary with <code>.items()</code> gives you key and value together. A very common pattern: start with an empty list and <code>.append()</code> the items you want to keep.</p>`,
+example:`sales = [120, 95, 143]
+for s in sales:
+    print(s * 2)
+
+stock = {"Paracetamol": 340, "Amoxicillin": 42}
+for name, qty in stock.items():
+    print(name, "has", qty)`,
+task:`Loop through <code>stock</code> and build a list <code>low_stock</code> with the names of products that have fewer than 50 units. Print it.`,
+starter:`stock = {"Paracetamol": 340, "Amoxicillin": 42, "Vitamin C": 18, "Ibuprofen": 150}
+
+low_stock = []
+for name, qty in stock.items():
+    # add name to low_stock when qty is below 50
+
+
+print(low_stock)`,
+check:`v = ns.get("low_stock")
+ok = isinstance(v, list) and sorted(v) == ["Amoxicillin", "Vitamin C"]
+msg = "Found both: Amoxicillin and Vitamin C." if ok else "low_stock should be a list holding Amoxicillin and Vitamin C. Inside the loop: if qty < 50: low_stock.append(name)"`,
+hint:`Inside the loop, indented 4 more spaces: <code>if qty &lt; 50:</code> then <code>low_stock.append(name)</code> on the next line, indented again.`,
+solution:`stock = {"Paracetamol": 340, "Amoxicillin": 42, "Vitamin C": 18, "Ibuprofen": 150}
+
+low_stock = []
+for name, qty in stock.items():
+    if qty < 50:
+        low_stock.append(name)
+
+print(low_stock)`,
+quiz:{q:"How many times does the loop body run in: for x in [4, 7, 9]:",opts:["1","3","9","Until x is 9"],a:1,why:"Once per item, and the list has three items."}},
+
+{id:8,mod:1,title:"Functions",min:12,
+learn:`<p>A <b>function</b> packages a calculation so you can reuse it. <code>def</code> starts it, the inputs go in brackets, and <code>return</code> sends the answer back.</p>
+<p>When you find yourself copying the same formula three times, make it a function.</p>`,
+example:`def margin_pct(cost, price):
+    return (price - cost) / price * 100
+
+print(margin_pct(2600, 3500))
+print(margin_pct(9000, 12500))`,
+task:`Write a function <code>vat(amount)</code> that returns the amount <b>including 10% VAT</b>. Then print <code>vat(1000)</code>.`,
+starter:`def vat(amount):
+    # return the amount plus 10%
+
+
+print(vat(1000))`,
+check:`f = ns.get("vat")
+ok = callable(f) and abs(f(1000) - 1100) < 0.001 and abs(f(250) - 275) < 0.001 and f(0) == 0
+msg = "vat() works for any amount." if ok else "vat(1000) should return 1100 and vat(250) should return 275. Did you use return (not print) inside the function?"`,
+hint:`<code>return amount * 1.1</code>`,
+solution:`def vat(amount):
+    return amount * 1.1
+
+print(vat(1000))`,
+quiz:{q:"What's the difference between return and print inside a function?",opts:["None, they're the same","return hands the value back so you can store it; print only shows it","print is faster","return shows the value on screen"],a:1,why:"With return you can write total = vat(1000) and keep using the result."}},
+
+{id:9,mod:2,title:"Your first DataFrame",min:12,
+learn:`<p><b>pandas</b> is Python's spreadsheet. A <b>DataFrame</b> is a table: rows and named columns. Every lesson from here uses this sample sales table.</p>
+<ul><li><code>sales.head()</code> shows the first 5 rows</li><li><code>sales.shape</code> gives (rows, columns)</li>
+<li><code>sales["units"]</code> picks one column; <code>.sum()</code>, <code>.mean()</code>, <code>.max()</code> work on it</li><li><code>sales.describe()</code> gives quick statistics</li></ul>
+<p>The first run loads pandas, which takes a few seconds.</p>`,
+example:`${DATA}
+print(sales.head())
+print(sales.shape)
+print("Average units:", sales["units"].mean())`,
+task:`Set <code>n_rows</code> to the number of rows (use <code>.shape[0]</code>) and <code>total_units</code> to the sum of the units column. Print both.`,
+starter:`${DATA}
+n_rows =
+total_units =
+
+print(n_rows, total_units)`,
+check:`ok = ns.get("n_rows") == 8 and ns.get("total_units") == 510
+msg = "8 rows, 510 units." if ok else "n_rows = sales.shape[0] (should be 8), total_units = sales['units'].sum() (should be 510)."`,
+hint:`<code>sales.shape</code> is (8, 5); <code>[0]</code> takes the first number.`,
+solution:`${DATA}
+n_rows = sales.shape[0]
+total_units = sales["units"].sum()
+print(n_rows, total_units)`,
+quiz:{q:"sales.shape returns (8, 5). What does 5 mean?",opts:["5 rows","5 columns","5 products","5 missing values"],a:1,why:"Shape is always (rows, columns)."}},
+
+{id:10,mod:2,title:"Selecting and filtering",min:15,
+learn:`<p>Filtering is the Excel filter button, in code. Write a condition on a column, then put it inside <code>sales[ ]</code>:</p>
+<p><code>sales[sales["units"] &gt; 50]</code> keeps rows with more than 50 units.</p>
+<p>Two conditions: wrap each in brackets and join with <code>&amp;</code> (and) or <code>|</code> (or). Several columns: <code>sales[["branch", "units"]]</code>, with double brackets.</p>`,
+example:`${DATA}
+print(sales[sales["product"] == "Paracetamol"])
+print(sales[(sales["units"] > 50) & (sales["price"] < 5000)])
+print(sales[["branch", "units"]])`,
+task:`Create <code>bayan</code>: all rows where branch is <b>Bayanzurkh</b>. Create <code>big</code>: rows where branch is <b>Sukhbaatar</b> AND units are <b>60 or more</b>.`,
+starter:`${DATA}
+bayan =
+big =
+
+print(bayan)
+print(big)`,
+check:`try:
+    b = ns["bayan"]; g = ns["big"]
+    ok = len(b) == 3 and set(b["branch"]) == {"Bayanzurkh"} and len(g) == 2 and set(g["branch"]) == {"Sukhbaatar"} and g["units"].min() >= 60
+except Exception:
+    ok = False
+msg = "bayan has 3 rows and big has 2." if ok else "bayan should have 3 rows, big 2. For big: sales[(sales['branch'] == 'Sukhbaatar') & (sales['units'] >= 60)]"`,
+hint:`Each condition gets its own brackets: <code>(cond1) &amp; (cond2)</code>.`,
+solution:`${DATA}
+bayan = sales[sales["branch"] == "Bayanzurkh"]
+big = sales[(sales["branch"] == "Sukhbaatar") & (sales["units"] >= 60)]
+print(bayan)
+print(big)`,
+quiz:{q:"Why does sales[sales['units'] > 50 & sales['price'] < 5000] break?",opts:["& isn't allowed in pandas","Each condition needs its own brackets","You must use the word and","Prices can't be compared"],a:1,why:"Without brackets Python reads 50 & sales['price'] first. Always bracket each condition."}},
+
+{id:11,mod:2,title:"Calculated columns",min:12,
+learn:`<p>Make a new column by assigning to a name that doesn't exist yet. The calculation runs on every row at once, so you never write a loop for this.</p>
+<p><code>sales["revenue"] = sales["units"] * sales["price"]</code></p>
+<p>This is like dragging a formula down a whole column in Excel, done in one line.</p>`,
+example:`${DATA}
+sales["with_vat"] = sales["price"] * 1.1
+sales["big_order"] = sales["units"] >= 60
+print(sales)`,
+task:`Add a <code>revenue</code> column (units × price) and a <code>revenue_k</code> column (revenue in thousands, ÷ 1000). Set <code>total_revenue</code> to the sum of revenue.`,
+starter:`${DATA}
+# your two new columns
+
+
+total_revenue =
+
+print(sales)
+print("Total:", total_revenue)`,
+check:`try:
+    s = ns["sales"]
+    ok = "revenue" in s.columns and "revenue_k" in s.columns and bool((s["revenue"] == s["units"] * s["price"]).all()) and abs(float(ns["total_revenue"]) - 2628500) < 1 and abs(float(s["revenue_k"].sum()) - 2628.5) < 0.01
+except Exception:
+    ok = False
+msg = "Total revenue is 2,628,500 MNT." if ok else "Need columns revenue (units * price) and revenue_k (revenue / 1000), plus total_revenue = sales['revenue'].sum()."`,
+hint:`<code>sales["revenue_k"] = sales["revenue"] / 1000</code>`,
+solution:`${DATA}
+sales["revenue"] = sales["units"] * sales["price"]
+sales["revenue_k"] = sales["revenue"] / 1000
+total_revenue = sales["revenue"].sum()
+print(sales)
+print("Total:", total_revenue)`,
+quiz:{q:"What does sales['units'] * 2 do?",opts:["Doubles only the first row","Doubles every value in the column","Makes the column appear twice","Gives an error"],a:1,why:"pandas applies the maths to every row. That's why you rarely need loops with DataFrames."}},
+
+{id:12,mod:2,title:"groupby: totals per group",min:15,
+learn:`<p><code>groupby</code> is a pivot table. Read it as: <i>split</i> rows by a column, <i>pick</i> a column, <i>summarise</i> it.</p>
+<p><code>sales.groupby("branch")["units"].sum()</code> means "for each branch, add up units".</p>
+<p>Other summaries: <code>.mean()</code>, <code>.count()</code>, <code>.max()</code>. This one line covers most management questions.</p>`,
+example:`${DATA}
+print(sales.groupby("branch")["units"].sum())
+print(sales.groupby("product")["price"].mean())`,
+task:`Create <code>by_branch</code>: total <b>revenue</b> per branch. Create <code>by_product</code>: total <b>units</b> per product.`,
+starter:`${DATA}
+sales["revenue"] = sales["units"] * sales["price"]
+
+by_branch =
+by_product =
+
+print(by_branch)
+print(by_product)`,
+check:`try:
+    ok = float(ns["by_branch"]["Bayanzurkh"]) == 1081000 and float(ns["by_product"]["Paracetamol"]) == 295
+except Exception:
+    ok = False
+msg = "Bayanzurkh leads with 1,081,000 MNT; Paracetamol sold 295 units." if ok else "Pattern: sales.groupby('branch')['revenue'].sum(), and the same with 'product' and 'units'."`,
+hint:`<code>sales.groupby("product")["units"].sum()</code>`,
+solution:`${DATA}
+sales["revenue"] = sales["units"] * sales["price"]
+by_branch = sales.groupby("branch")["revenue"].sum()
+by_product = sales.groupby("product")["units"].sum()
+print(by_branch)
+print(by_product)`,
+quiz:{q:"Which line gives the average price per branch?",opts:['sales.groupby("price")["branch"].mean()','sales["branch"].mean()','sales.groupby("branch")["price"].mean()','sales.mean("branch")'],a:2,why:"Group by the category (branch), then pick the number column (price), then summarise."}},
+
+{id:13,mod:2,title:"Sorting and top N",min:10,
+learn:`<p><code>.sort_values()</code> sorts. Add <code>ascending=False</code> for biggest first. Then <code>.head(n)</code> keeps the first n.</p>
+<p>You can chain steps with dots, reading left to right: group, sum, sort, take the top. On a DataFrame, say which column to sort by: <code>sales.sort_values("units", ascending=False)</code>.</p>`,
+example:`${DATA}
+print(sales.sort_values("units", ascending=False).head(3))
+
+top = sales.groupby("branch")["units"].sum().sort_values(ascending=False)
+print(top)`,
+task:`Create <code>top_products</code>: total units per product, sorted biggest first, keeping only the <b>top 2</b>.`,
+starter:`${DATA}
+top_products =
+
+print(top_products)`,
+check:`try:
+    t = ns["top_products"]
+    ok = list(t.index) == ["Paracetamol", "Ibuprofen"]
+except Exception:
+    ok = False
+msg = "Paracetamol (295) and Ibuprofen (115) are the top two." if ok else "Chain: groupby('product')['units'].sum() then .sort_values(ascending=False) then .head(2)."`,
+hint:`<code>sales.groupby("product")["units"].sum().sort_values(ascending=False).head(2)</code>`,
+solution:`${DATA}
+top_products = sales.groupby("product")["units"].sum().sort_values(ascending=False).head(2)
+print(top_products)`,
+quiz:{q:"What does .head(3) do after sorting descending?",opts:["Shows the 3 smallest","Shows the 3 largest","Removes 3 rows","Shows column 3"],a:1,why:"After sorting biggest-first, the first 3 rows are the top 3."}},
+
+{id:14,mod:3,title:"Missing values and messy text",min:15,
+learn:`<p>Real exports are messy: blank cells (shown as <code>NaN</code> or <code>None</code>), stray spaces, mixed capitals. Tools:</p>
+<ul><li><code>df.isna().sum()</code> counts blanks per column</li><li><code>df.dropna(subset=["product"])</code> drops rows missing a product</li>
+<li><code>df["units"].fillna(0)</code> fills blanks with 0</li><li><code>df["branch"].str.strip().str.title()</code> cleans text in a whole column</li></ul>`,
+example:`import pandas as pd
+df = pd.DataFrame({"name": [" anna ", "BOLD", None], "score": [5, None, 3]})
+print(df.isna().sum())
+df["name"] = df["name"].str.strip().str.title()
+df["score"] = df["score"].fillna(0)
+print(df)`,
+task:`Create <code>clean</code> from <code>messy</code>: drop rows with no product, fill missing units with 0, and clean branch names (strip spaces, title case).`,
+starter:`import pandas as pd
+
+# Sample data, made up for practice
+messy = pd.DataFrame({
+    "product": ["Paracetamol", "Vitamin C", None, "Ibuprofen"],
+    "units":   [120, None, 30, 55],
+    "branch":  [" Bayanzurkh", "sukhbaatar", "Khan-Uul ", "BAYANZURKH"],
+})
+
+clean = messy.dropna(subset=["product"]).copy()
+# fill units, then clean branch
+
+
+print(clean)`,
+check:`try:
+    c = ns["clean"]
+    ok = len(c) == 3 and int(c["units"].isna().sum()) == 0 and set(c["branch"]) == {"Bayanzurkh", "Sukhbaatar"} and float(c["units"].sum()) == 175
+except Exception:
+    ok = False
+msg = "3 clean rows, no blanks, two tidy branch names." if ok else "Expect 3 rows, no missing units, and branches exactly 'Bayanzurkh' and 'Sukhbaatar'."`,
+hint:`<code>clean["units"] = clean["units"].fillna(0)</code> and <code>clean["branch"] = clean["branch"].str.strip().str.title()</code>`,
+solution:`import pandas as pd
+messy = pd.DataFrame({
+    "product": ["Paracetamol", "Vitamin C", None, "Ibuprofen"],
+    "units":   [120, None, 30, 55],
+    "branch":  [" Bayanzurkh", "sukhbaatar", "Khan-Uul ", "BAYANZURKH"],
+})
+clean = messy.dropna(subset=["product"]).copy()
+clean["units"] = clean["units"].fillna(0)
+clean["branch"] = clean["branch"].str.strip().str.title()
+print(clean)`,
+quiz:{q:"Why do \"Bayanzurkh\" and \" Bayanzurkh\" break a groupby?",opts:["They don't","The leading space makes them two different groups","groupby ignores text","pandas deletes them"],a:1,why:"To a computer a space is a character, so they count as different branches. Always strip text columns first."}},
+
+{id:15,mod:3,title:"Merging tables",min:15,
+learn:`<p><code>merge</code> is VLOOKUP. It joins two tables on a shared column.</p>
+<p><code>sales.merge(products, on="product", how="left")</code> keeps every sales row and adds the matching columns from <code>products</code>. Rows with no match get blanks.</p>`,
+example:`import pandas as pd
+orders = pd.DataFrame({"code": ["A1", "B2", "A1"], "qty": [3, 5, 2]})
+names = pd.DataFrame({"code": ["A1", "B2"], "name": ["Paracetamol", "Vitamin C"]})
+print(orders.merge(names, on="code", how="left"))`,
+task:`Merge <code>sales</code> with <code>products</code> into <code>full</code>. Then create <code>by_category</code>: total units per category.`,
+starter:`${DATA}
+products = pd.DataFrame({
+    "product":  ["Paracetamol", "Vitamin C", "Amoxicillin", "Ibuprofen"],
+    "category": ["Pain relief", "Vitamins", "Antibiotics", "Pain relief"],
+})
+
+full =
+by_category =
+
+print(by_category)`,
+check:`try:
+    bc = ns["by_category"]
+    ok = len(ns["full"]) == 8 and float(bc["Pain relief"]) == 410 and float(bc["Vitamins"]) == 70 and float(bc["Antibiotics"]) == 30
+except Exception:
+    ok = False
+msg = "Pain relief 410, Vitamins 70, Antibiotics 30." if ok else "full = sales.merge(products, on='product', how='left'), then full.groupby('category')['units'].sum()."`,
+hint:`After merging, <code>full</code> has a category column you can group by.`,
+solution:`${DATA}
+products = pd.DataFrame({
+    "product":  ["Paracetamol", "Vitamin C", "Amoxicillin", "Ibuprofen"],
+    "category": ["Pain relief", "Vitamins", "Antibiotics", "Pain relief"],
+})
+full = sales.merge(products, on="product", how="left")
+by_category = full.groupby("category")["units"].sum()
+print(by_category)`,
+quiz:{q:"With how=\"left\", what happens to a sales row whose product isn't in products?",opts:["It's deleted","It stays, with a blank category","The merge fails","It's moved to the end"],a:1,why:"Left merge keeps every row of the left table. Count blanks afterwards to spot missing lookups."}},
+
+{id:16,mod:3,title:"Reading files and dates",min:15,
+learn:`<p>On your computer you'll load data with <code>pd.read_csv("file.csv")</code> or <code>pd.read_excel("file.xlsx")</code>. Here we read CSV text the same way.</p>
+<p>Dates arrive as text. <code>pd.to_datetime()</code> turns them into real dates. Then <code>.dt.month</code>, <code>.dt.year</code> and <code>.dt.day_name()</code> pull out parts for grouping.</p>`,
+example:`import io
+import pandas as pd
+text = """day,sales
+2026-11-03,40
+2026-11-04,55"""
+df = pd.read_csv(io.StringIO(text))
+df["day"] = pd.to_datetime(df["day"])
+df["weekday"] = df["day"].dt.day_name()
+print(df)`,
+task:`Read <code>csv_text</code> into <code>df</code>, convert <code>date</code> to real dates, add a <code>month</code> column, and create <code>units_by_month</code>: total units per month.`,
+starter:`import io
+import pandas as pd
+
+# Sample data, made up for practice
+csv_text = """date,product,units
+2026-10-03,Paracetamol,40
+2026-10-17,Vitamin C,25
+2026-11-02,Paracetamol,55
+2026-11-20,Ibuprofen,30
+2026-12-01,Paracetamol,60"""
+
+df = pd.read_csv(io.StringIO(csv_text))
+# convert date, add month, group
+
+
+print(units_by_month)`,
+check:`try:
+    u = ns["units_by_month"]
+    ok = [int(v) for v in u.values] == [65, 85, 60]
+except Exception:
+    ok = False
+msg = "October 65, November 85, December 60." if ok else "Steps: df['date'] = pd.to_datetime(df['date']); df['month'] = df['date'].dt.month; units_by_month = df.groupby('month')['units'].sum()."`,
+hint:`<code>df["month"] = df["date"].dt.month</code>. This only works after <code>pd.to_datetime</code>.`,
+solution:`import io
+import pandas as pd
+csv_text = """date,product,units
+2026-10-03,Paracetamol,40
+2026-10-17,Vitamin C,25
+2026-11-02,Paracetamol,55
+2026-11-20,Ibuprofen,30
+2026-12-01,Paracetamol,60"""
+df = pd.read_csv(io.StringIO(csv_text))
+df["date"] = pd.to_datetime(df["date"])
+df["month"] = df["date"].dt.month
+units_by_month = df.groupby("month")["units"].sum()
+print(units_by_month)`,
+quiz:{q:"df['date'].dt.month gives an error saying it only works with datetime values. Why?",opts:["The column is still text; run pd.to_datetime first","Months aren't supported","You need .month()","The CSV is empty"],a:0,why:"The .dt tools only work on real dates, so convert first."}},
+
+{id:17,mod:4,title:"Line charts for trends",min:12,
+learn:`<p>Matplotlib draws charts. The basic recipe is always the same: <b>draw</b>, <b>label</b>, <b>show</b>.</p>
+<p><code>plt.plot(x, y)</code> draws a line, <code>plt.title()</code>, <code>plt.xlabel()</code> and <code>plt.ylabel()</code> label it, and <code>plt.show()</code> displays it. Use lines for things that change over time.</p>`,
+example:`import matplotlib.pyplot as plt
+months = ["Aug", "Sep", "Oct", "Nov"]
+units = [310, 345, 330, 410]
+plt.plot(months, units, marker="o")
+plt.title("Paracetamol units per month")
+plt.show()`,
+task:`Draw a line chart of <code>daily["revenue"]</code> by <code>daily["day"]</code>, with markers, a <b>title</b> and a <b>y-axis label</b>.`,
+starter:`import pandas as pd
+import matplotlib.pyplot as plt
+
+# Sample data, made up for practice (thousand MNT)
+daily = pd.DataFrame({
+    "day": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "revenue": [820, 760, 910, 880, 1040, 1210, 650],
+})
+
+# draw, label, show
+`,
+check:`import matplotlib.pyplot as plt
+try:
+    a = plt.figure(plt.get_fignums()[-1]).axes[0]
+    ok = len(a.lines) > 0 and a.get_title().strip() != "" and a.get_ylabel().strip() != ""
+except Exception:
+    ok = False
+msg = "Chart drawn with a title and a y-axis label." if ok else "Need plt.plot(...), plt.title('...') and plt.ylabel('...'), then plt.show()."`,
+hint:`<code>plt.plot(daily["day"], daily["revenue"], marker="o")</code>`,
+solution:`import pandas as pd
+import matplotlib.pyplot as plt
+daily = pd.DataFrame({
+    "day": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "revenue": [820, 760, 910, 880, 1040, 1210, 650],
+})
+plt.plot(daily["day"], daily["revenue"], marker="o")
+plt.title("Revenue by day of week")
+plt.ylabel("Revenue (thousand MNT)")
+plt.show()`,
+quiz:{q:"Which chart suits 'revenue for each of 4 branches'?",opts:["Line chart","Bar chart","Pie chart of days","Scatter of dates"],a:1,why:"Separate categories compare best as bars. Lines suggest a sequence over time."}},
+
+{id:18,mod:4,title:"Bar charts for comparisons",min:12,
+learn:`<p><code>plt.bar(labels, values)</code> draws bars. Sort the data first so the chart reads in order.</p>
+<p>A pandas shortcut: any grouped result can draw itself with <code>.plot(kind="bar")</code>. Either way, add a title and axis labels. A chart without labels makes people ask what they're looking at.</p>`,
+example:`import matplotlib.pyplot as plt
+products = ["Paracetamol", "Ibuprofen", "Vitamin C"]
+units = [295, 115, 70]
+plt.bar(products, units, color="#1d6a86")
+plt.title("Units sold by product")
+plt.ylabel("Units")
+plt.show()`,
+task:`Make a bar chart of revenue per branch from <code>by_branch</code> (already sorted), with a <b>title</b>.`,
+starter:`${DATA}
+import matplotlib.pyplot as plt
+
+sales["revenue"] = sales["units"] * sales["price"]
+by_branch = sales.groupby("branch")["revenue"].sum().sort_values(ascending=False)
+
+# draw bars: labels are by_branch.index, heights are by_branch.values
+`,
+check:`import matplotlib.pyplot as plt
+try:
+    a = plt.figure(plt.get_fignums()[-1]).axes[0]
+    ok = len(a.patches) >= 3 and a.get_title().strip() != ""
+except Exception:
+    ok = False
+msg = "Three bars with a title." if ok else "Need plt.bar(by_branch.index, by_branch.values) and plt.title('...'), then plt.show()."`,
+hint:`<code>plt.bar(by_branch.index, by_branch.values)</code>`,
+solution:`${DATA}
+import matplotlib.pyplot as plt
+sales["revenue"] = sales["units"] * sales["price"]
+by_branch = sales.groupby("branch")["revenue"].sum().sort_values(ascending=False)
+plt.bar(by_branch.index, by_branch.values)
+plt.title("Revenue by branch")
+plt.ylabel("Revenue (MNT)")
+plt.show()`,
+quiz:{q:"Why sort values before a bar chart?",opts:["Matplotlib needs it","The reader sees the ranking instantly","It makes bars thicker","It removes errors"],a:1,why:"Sorted bars answer 'who's top?' without the reader having to compare heights."}},
+
+{id:19,mod:5,title:"Capstone: weekly sales report",min:30,
+learn:`<p>Time to combine everything. A real analyst script follows the same five steps every time: <b>load → clean → calculate → summarise → present</b>.</p>
+<p>No new syntax here. If you get stuck, go back to the lesson the step came from. When this passes, rebuild it on a real export from work. That's the moment it starts to stick.</p>`,
+example:`# Report skeleton you'll reuse:
+# 1. load       df = pd.read_excel("export.xlsx")
+# 2. clean      strip text, fill or drop blanks
+# 3. calculate  new columns (revenue, margin)
+# 4. summarise  groupby + sort
+# 5. present    chart + printed summary
+print("Ready when you are.")`,
+task:`<ol style="margin:0;padding-left:20px"><li>Add a <code>revenue</code> column.</li><li>Set <code>best_branch</code> to the branch name with the highest total revenue (use <code>.idxmax()</code>).</li><li>Set <code>best_product</code> to the product with the highest total revenue.</li><li>Draw a bar chart of revenue by branch with a title.</li><li>Print a one-line summary with an f-string.</li></ol>`,
+starter:`${DATA}
+import matplotlib.pyplot as plt
+
+# 1. revenue column
+
+# 2. best branch  (hint: groupby, sum, then .idxmax())
+
+# 3. best product
+
+# 4. bar chart
+
+# 5. summary line
+`,
+check:`import matplotlib.pyplot as plt
+try:
+    figs = plt.get_fignums()
+    chart = bool(figs) and len(plt.figure(figs[-1]).axes[0].patches) >= 3
+    ok = "revenue" in ns["sales"].columns and ns.get("best_branch") == "Bayanzurkh" and ns.get("best_product") == "Paracetamol" and chart and out.strip() != ""
+except Exception:
+    ok = False
+msg = "Report complete. You've used every skill from the course in one script." if ok else "Check all 5 parts: revenue column, best_branch (Bayanzurkh), best_product (Paracetamol), a bar chart, and a printed line."`,
+hint:`<code>best_branch = sales.groupby("branch")["revenue"].sum().idxmax()</code>. <code>idxmax()</code> returns the label of the largest value.`,
+solution:`${DATA}
+import matplotlib.pyplot as plt
+
+sales["revenue"] = sales["units"] * sales["price"]
+
+by_branch = sales.groupby("branch")["revenue"].sum().sort_values(ascending=False)
+best_branch = by_branch.idxmax()
+
+best_product = sales.groupby("product")["revenue"].sum().idxmax()
+
+plt.bar(by_branch.index, by_branch.values)
+plt.title("Revenue by branch, 1-4 Oct")
+plt.ylabel("MNT")
+plt.show()
+
+total = sales["revenue"].sum()
+print(f"Total {total:,} MNT. Top branch: {best_branch}. Top product: {best_product}.")`,
+quiz:{q:"What does .idxmax() return on a grouped total?",opts:["The largest number","The label (e.g. branch name) of the largest value","The row count","The position 0"],a:1,why:".max() gives the value; .idxmax() gives whose value it is."}}
+];
+
+/* ---------- storage ---------- */
+const KEY = "pydata-lab-v1";
+const store = (() => { let s = {done:{}, quiz:{}, code:{}, days:[], pg:""}; try { const r = localStorage.getItem(KEY); if (r) s = Object.assign(s, JSON.parse(r)); } catch(e){} return s; })();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function today(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function markDay(){ const t = today(); if (!store.days.includes(t)) { store.days.push(t); save(); } refreshStats(); }
+function streak(){ const set = new Set(store.days); let n = 0; const d = new Date(); if (!set.has(today())) d.setDate(d.getDate()-1);
+  while (true){ const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if (set.has(k)) { n++; d.setDate(d.getDate()-1); } else break; } return n; }
+function refreshStats(){
+  const done = L.filter(l => store.done[l.id]).length;
+  document.getElementById("progPill").textContent = done + " / " + L.length + " lessons";
+  const s = streak(); document.getElementById("streakPill").textContent = s + "-day streak";
+  document.querySelectorAll(".bar i[data-mod]").forEach(el => { const m = +el.dataset.mod; const ls = L.filter(l => l.mod === m); el.style.width = (100 * ls.filter(l => store.done[l.id]).length / ls.length) + "%"; });
+  renderRail();
+}
+
+/* ---------- python engine ---------- */
+const PYO = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const HELPER = `
+import sys, io, json, traceback, os, warnings
+os.environ["MPLBACKEND"] = "AGG"
+warnings.filterwarnings("ignore")
+
+def __figs():
+    if "matplotlib.pyplot" not in sys.modules:
+        return []
+    import matplotlib.pyplot as plt, base64
+    imgs = []
+    for n in plt.get_fignums():
+        f = plt.figure(n)
+        if not f.axes:
+            continue
+        b = io.BytesIO()
+        f.savefig(b, format="png", dpi=96, bbox_inches="tight")
+        imgs.append(base64.b64encode(b.getvalue()).decode())
+    plt.close("all")
+    return imgs
+
+def __run(user, check):
+    if "matplotlib.pyplot" in sys.modules:
+        sys.modules["matplotlib.pyplot"].close("all")
+    ns = {"__name__": "__main__"}
+    buf = io.StringIO()
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout = buf
+    sys.stderr = io.StringIO()
+    err = None
+    try:
+        exec(compile(user, "<lesson>", "exec"), ns)
+    except BaseException as e:
+        line = getattr(e, "lineno", None) if isinstance(e, SyntaxError) else None
+        if line is None:
+            for fr in traceback.extract_tb(e.__traceback__):
+                if fr.filename == "<lesson>":
+                    line = fr.lineno
+        err = {"type": type(e).__name__, "msg": str(e), "line": line}
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+    out = buf.getvalue()
+    ok, msg = None, ""
+    if err is None and check:
+        cns = {"ns": ns, "out": out, "src": user}
+        try:
+            exec(check, cns)
+            ok = bool(cns.get("ok", False))
+            msg = str(cns.get("msg", ""))
+        except Exception as e:
+            ok = False
+            msg = "Something the task asks you to create is missing or has the wrong type (" + type(e).__name__ + ": " + str(e) + ")."
+    imgs = __figs()
+    return json.dumps({"out": out, "err": err, "ok": ok, "msg": msg, "imgs": imgs})
+`;
+let py = null, pyReady = null;
+function setStatus(state, text){ const d = document.getElementById("pyDot"); d.className = "dot " + state; document.getElementById("pyText").textContent = text; }
+function bootPy(){
+  if (pyReady) return pyReady;
+  setStatus("loading", "Python loading…");
+  pyReady = (async () => { py = await loadPyodide({indexURL: PYO}); py.runPython(HELPER); setStatus("ready", "Python ready"); return py; })()
+    .catch(e => { setStatus("error", "Python failed to load. Reload the page."); pyReady = null; throw e; });
+  return pyReady;
+}
+let running = false;
+async function runCode(code, check){
+  await bootPy();
+  setStatus("busy", "Running…");
+  try {
+    if (/\b(pandas|matplotlib)\b/.test(code + (check || ""))) setStatus("busy", "Loading libraries (first time only)…");
+    await py.loadPackagesFromImports(code + "\n" + (check || ""));
+  } catch(e) { /* syntax errors are reported by the run itself */ }
+  setStatus("busy", "Running…");
+  py.globals.set("__user", code); py.globals.set("__check", check || "");
+  const res = JSON.parse(py.runPython("__run(__user, __check)"));
+  setStatus("ready", "Python ready");
+  return res;
+}
+
+const TIPS = {
+  NameError: "Python doesn't recognise a name. Check spelling and capitals, make sure the variable is created above this line, and put quotes around text.",
+  SyntaxError: "Python couldn't read this line. Look for a missing quote, bracket or colon, or an empty value after an = sign.",
+  IndentationError: "Spacing problem. Lines inside if / for / def need 4 spaces in front, and lines at the same level must line up exactly.",
+  KeyError: "That column or key doesn't exist. Check the exact spelling, capitals and spaces of the name in quotes.",
+  TypeError: "Two things that don't fit together, like adding text to a number, or a function getting the wrong inputs. str() and int() convert between types.",
+  AttributeError: "That value doesn't have this method. Check the spelling after the dot, and whether the variable holds what you think (print it).",
+  ValueError: "The value has the right type but a wrong form, for example converting \"abc\" to a number.",
+  IndexError: "You asked for a position that doesn't exist. Remember counting starts at 0, so the last of 5 items is [4].",
+  ZeroDivisionError: "Division by zero. Check the number you're dividing by.",
+  ModuleNotFoundError: "That library isn't available here. This app supports pandas and matplotlib."
+};
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function renderResult(box, res, withVerdict){
+  let h = "";
+  if (withVerdict && res.ok !== null) h += res.ok ? `<div class="verdict ok">✓ Passed. ${esc(res.msg)}</div>` : `<div class="verdict bad">Not yet. ${esc(res.msg)}</div>`;
+  if (res.err) { const tip = TIPS[res.err.type] || "Read the message carefully: it names the problem.";
+    h += `<div class="verdict bad">${esc(res.err.type)}${res.err.line ? " on line " + res.err.line : ""}: ${esc(res.err.msg)}<small>${esc(tip)}</small></div>`; }
+  if (res.out) h += `<div class="lbl">Output</div><pre>${esc(res.out)}</pre>`;
+  (res.imgs || []).forEach(b => { h += `<img alt="Chart produced by your code" src="data:image/png;base64,${b}">`; });
+  if (!h) h = `<pre>(Code ran with no output. Use print() to see values.)</pre>`;
+  box.innerHTML = h;
+}
+function wireEditor(ta, onRun){
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); const s = ta.selectionStart, en = ta.selectionEnd; ta.value = ta.value.slice(0, s) + "    " + ta.value.slice(en); ta.selectionStart = ta.selectionEnd = s + 4; ta.dispatchEvent(new Event("input")); }
+    else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); onRun(); }
+    else if (e.key === "Enter") { const s = ta.selectionStart; const lineStart = ta.value.lastIndexOf("\n", s - 1) + 1; const line = ta.value.slice(lineStart, s);
+      let ind = (line.match(/^ */) || [""])[0]; if (/:\s*$/.test(line)) ind += "    ";
+      e.preventDefault(); ta.value = ta.value.slice(0, s) + "\n" + ind + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 1 + ind.length; ta.dispatchEvent(new Event("input")); }
+  });
+  // iPhone keyboards type curly quotes and dashes, which Python can't read. Swap them as you type.
+  ta.addEventListener("input", () => { const v = ta.value, f = v.replace(/[\u201C\u201D\u201E]/g, '"').replace(/[\u2018\u2019\u201A]/g, "'").replace(/\u2014/g, "--").replace(/\u2026/g, "...");
+    if (f !== v) { const p = ta.selectionStart + (f.length - v.length); ta.value = f; ta.selectionStart = ta.selectionEnd = p; } });
+  const bar = document.querySelector('.keys[data-for="' + ta.id + '"]');
+  if (bar && !bar.childElementCount) {
+    [["Tab","    "],["( )","()",1],["[ ]","[]",1],['" "','""',1],[":",":"],["=","="],["_","_"],[".","."],["#","# "],["< >","<"],["Run",null]].forEach(([lbl, ins, back]) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = lbl;
+      b.addEventListener("pointerdown", e => e.preventDefault());
+      b.addEventListener("click", () => { if (ins === null) { onRun(); return; } const s = ta.selectionStart, en = ta.selectionEnd;
+        ta.value = ta.value.slice(0, s) + ins + ta.value.slice(en); ta.selectionStart = ta.selectionEnd = s + ins.length - (back || 0); ta.focus(); ta.dispatchEvent(new Event("input")); });
+      bar.appendChild(b); });
+  }
+  const fit = () => { ta.style.height = "auto"; ta.style.height = Math.max(180, ta.scrollHeight + 4) + "px"; };
+  ta.addEventListener("input", fit); requestAnimationFrame(fit);
+}
+async function guarded(btns, fn){ if (running) return; running = true; btns.forEach(b => b.disabled = true);
+  try { await fn(); } catch(e) { console.error(e); } finally { running = false; btns.forEach(b => b.disabled = false); } }
+
+/* ---------- lessons ---------- */
+let current = 1;
+function renderRail(){
+  const rail = document.getElementById("rail"), sel = document.getElementById("railsel");
+  let h = "", o = "";
+  Object.entries(MODULES).forEach(([m, name]) => { h += `<h4>${name}</h4>`; o += `<optgroup label="${name}">`;
+    L.filter(l => l.mod === +m).forEach(l => { h += `<a href="#l${l.id}" class="${l.id === current ? "on" : ""}"><span class="n">${l.id}</span>${l.title}${store.done[l.id] ? '<span class="tick">✓</span>' : ""}</a>`;
+      o += `<option value="${l.id}" ${l.id === current ? "selected" : ""}>${l.id}. ${l.title}${store.done[l.id] ? " ✓" : ""}</option>`; });
+    o += "</optgroup>"; });
+  rail.innerHTML = h; sel.innerHTML = o;
+}
+document.getElementById("railsel").addEventListener("change", e => location.hash = "l" + e.target.value);
+
+function renderLesson(id){
+  const l = L.find(x => x.id === id) || L[0]; current = l.id; store.last = l.id; save(); renderRail();
+  const prev = L.find(x => x.id === l.id - 1), next = L.find(x => x.id === l.id + 1);
+  const hasSample = /made up for practice/.test(l.example + l.starter);
+  const body = document.getElementById("lessonBody");
+  body.innerHTML = `
+  <div class="l-head"><h2>${l.id}. ${l.title}</h2><span class="meta">${MODULES[l.mod]} · about ${l.min} min${store.done[l.id] ? " · ✓ completed" : ""}</span></div>
+  <div class="card learn"><h3><span class="tag">LEARN</span></h3>${l.learn}</div>
+  <div class="card"><h3><span class="tag">EXAMPLE</span>Read it, then run it</h3>
+    ${hasSample ? '<p class="sample">Tables in these lessons are sample data, made up for practice.</p>' : ""}
+    <pre class="code" id="exCode"></pre>
+    <div class="btns"><button class="btn primary" id="exRun">▶ Run example</button><button class="btn" id="exCopy">Copy to my editor</button></div>
+    <div class="out" id="exOut"></div></div>
+  <div class="card turn"><h3><span class="tag">YOUR TURN</span></h3><div style="margin-bottom:10px">${l.task}</div>
+    <label for="ed" style="position:absolute;left:-9999px">Your code</label>
+    <textarea class="code" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div class="keys" data-for="ed"></div>
+    <div class="btns"><button class="btn go" id="edRun">▶ Run &amp; check</button><button class="btn" id="edHint">Hint</button><button class="btn" id="edSol">Show solution</button><button class="btn" id="edReset">Reset</button><span class="kbd">Ctrl / ⌘ + Enter runs</span></div>
+    <div id="edHelp"></div><div class="out" id="edOut"></div></div>
+  <div class="card quiz"><h3><span class="tag">QUICK CHECK</span></h3><div class="q">${esc(l.quiz.q)}</div><div class="opts" id="qOpts"></div><div class="why" id="qWhy"></div></div>
+  <div class="pager">${prev ? `<a class="btn" href="#l${prev.id}">← ${prev.title}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="#l${next.id}">Next: ${next.title} →</a>` : `<a class="btn primary" href="#roadmap">Back to the roadmap →</a>`}</div>`;
+  document.getElementById("exCode").textContent = l.example;
+  const ed = document.getElementById("ed");
+  ed.value = store.code[l.id] != null ? store.code[l.id] : l.starter;
+  const doCheck = () => guarded([edRun], async () => { const res = await runCode(ed.value, l.check); renderResult(document.getElementById("edOut"), res, true);
+      if (res.ok) { store.done[l.id] = true; save(); markDay(); } });
+  wireEditor(ed, doCheck);
+  ed.addEventListener("input", () => { store.code[l.id] = ed.value; save(); });
+  const exRun = document.getElementById("exRun"), edRun = document.getElementById("edRun");
+  exRun.onclick = () => guarded([exRun], async () => renderResult(document.getElementById("exOut"), await runCode(l.example, ""), false));
+  edRun.onclick = doCheck;
+  document.getElementById("exCopy").onclick = () => { ed.value = l.example; ed.dispatchEvent(new Event("input")); ed.focus(); };
+  document.getElementById("edHint").onclick = () => { document.getElementById("edHelp").innerHTML = `<div class="hintbox"><b>Hint:</b> ${l.hint}</div>`; };
+  document.getElementById("edSol").onclick = () => { const h = document.getElementById("edHelp"); h.innerHTML = `<div class="hintbox"><b>Solution.</b> Type it into your editor rather than copying, then run it.</div><pre class="code" style="margin-top:8px"></pre>`; h.querySelector("pre").textContent = l.solution; };
+  document.getElementById("edReset").onclick = () => { ed.value = l.starter; delete store.code[l.id]; save(); ed.dispatchEvent(new Event("input")); document.getElementById("edOut").innerHTML = ""; };
+  const opts = document.getElementById("qOpts");
+  l.quiz.opts.forEach((t, i) => { const b = document.createElement("button"); b.className = "opt"; b.textContent = t;
+    b.onclick = () => { opts.querySelectorAll(".opt").forEach((x, j) => { x.disabled = true; if (j === l.quiz.a) x.classList.add("right"); });
+      if (i !== l.quiz.a) b.classList.add("wrong"); else { store.quiz[l.id] = true; save(); }
+      document.getElementById("qWhy").textContent = (i === l.quiz.a ? "Right. " : "Not quite. ") + l.quiz.why; };
+    opts.appendChild(b); });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- playground ---------- */
+const pg = document.getElementById("pgCode");
+pg.value = store.pg || `${DATA}
+sales["revenue"] = sales["units"] * sales["price"]
+print(sales.groupby("branch")["revenue"].sum())`;
+const pgRunBtn = document.getElementById("pgRun");
+const pgRun = () => guarded([pgRunBtn], async () => { renderResult(document.getElementById("pgOut"), await runCode(pg.value, ""), false); markDay(); });
+wireEditor(pg, pgRun);
+pg.addEventListener("input", () => { store.pg = pg.value; save(); });
+pgRunBtn.onclick = pgRun;
+document.getElementById("pgSample").onclick = () => { pg.value = DATA + "\n" + pg.value; pg.dispatchEvent(new Event("input")); };
+document.getElementById("pgClear").onclick = () => { pg.value = ""; pg.dispatchEvent(new Event("input")); document.getElementById("pgOut").innerHTML = ""; };
+
+/* ---------- routing ---------- */
+function route(){
+  const h = location.hash.slice(1);
+  let tab = "roadmap";
+  if (/^l\d+$/.test(h)) { tab = "lesson"; renderLesson(+h.slice(1)); }
+  else if (h === "playground") tab = "playground";
+  else if (!h && store.last) { tab = "lesson"; renderLesson(store.last); }
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + tab));
+  document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+  const lt = document.querySelector('.tabs a[data-tab="lesson"]'); lt.href = "#l" + (store.last || 1);
+}
+/* ---------- offline + updates ---------- */
+const offBtn = document.getElementById("offBtn");
+function markOffline(){ offBtn.textContent = "✓ Works offline"; offBtn.classList.add("done"); offBtn.disabled = true; }
+if (store.offline) markOffline();
+offBtn.onclick = () => guarded([offBtn], async () => {
+  if (store.offline) return;
+  if (!navigator.onLine) { offBtn.textContent = "Connect to the internet first"; return; }
+  offBtn.textContent = "Downloading Python (about 35 MB)…";
+  try { await bootPy(); setStatus("busy", "Saving pandas and Matplotlib…"); await py.loadPackage(["pandas", "matplotlib"]);
+    setStatus("ready", "Python ready"); store.offline = true; save(); markOffline();
+  } catch(e) { offBtn.textContent = "Download failed. Tap to retry"; setStatus("error", "Download failed"); }
+});
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  let reloading = false;
+  const offer = w => { if (document.querySelector(".toast")) return; const t = document.createElement("button"); t.className = "toast"; t.textContent = "New version available. Tap to update";
+    t.onclick = () => w.postMessage("skip"); document.body.appendChild(t); };
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener("updatefound", () => { const w = reg.installing; w && w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offer(w); }); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (reloading) return; reloading = true; location.reload(); });
+}
+
+window.addEventListener("hashchange", route);
+route(); refreshStats();
+bootPy().catch(() => {});
+</script>
+</body>
+</html>
