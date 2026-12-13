@@ -1,5 +1,5 @@
 // Bump VERSION on every update so phones fetch the new files.
-const VERSION = "1.2";
+const VERSION = "1.3";
 const CACHE = "pandas-drills-" + VERSION;
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
