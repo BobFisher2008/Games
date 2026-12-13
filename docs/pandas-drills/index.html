@@ -94,6 +94,7 @@ table.df th{color:var(--mut);font-weight:500}
 .row{display:flex;gap:10px;margin-top:10px}.row .btn{flex:1}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0 4px}
 .seg button{border:0;background:none;min-height:56px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1.2}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg button+button{border-left:1.5px solid var(--line)}
 .seg button small{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .seg button[aria-pressed=true]{background:var(--pr);color:light-dark(#fff,#0f1217);font-weight:600}
@@ -113,9 +114,9 @@ textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;bord
 <button id="update" hidden>New version available – tap to update</button>
 <script>
 {
-const APP_VERSION="1.2";
+const APP_VERSION="1.3";
 const TOPICS=[["load","Load & look"],["clean","Clean"],["create","Create columns"],["filter","Select & filter"],["sum","Summarise"],["merge","Combine"],["time","Dates & time"],["mpl","Matplotlib"],["sns","Seaborn"],["perf","Speed & Polars"],["err","Errors & gotchas"]];
-const TNAME=Object.fromEntries(TOPICS);
+const TNAME={};
 // mc: o[0] is correct (shuffled on screen). fill: a = accepted answers. order: tk = answer pieces, x = decoys.
 const BANK=[
 // LOAD
@@ -304,6 +305,124 @@ const MINI=[["Branch","Item","Qty","Price"],["Bayangol","Vitamin C",3,15000],["K
 const LEVELS=[[1,"Beginner"],[2,"Intermediate"],[3,"Advanced"]];
 const LNAME=Object.fromEntries(LEVELS);
 BANK.forEach(c=>{if(!c.lv)c.lv=1});
+// STUDY-GUIDE DECK: concept questions from the data science study guide (statistics, ISL, credit risk, finance, SQL basics, forecasting, Git).
+// Same format as BANK. Each gets g:1 and lv:1 below, so levels don't apply to this deck.
+const GTOPICS=[["stats","Statistics basics"],["reg","Regression (ISL 2–3)"],["cls","Classification (ISL 4)"],["val","Validation & regularization (ISL 5–6)"],["tree","Trees & ensembles (ISL 8)"],["eval","Metrics for rare events"],["credit","Credit-risk terms"],["fin","Finance ratios"],["ts","Time series & forecasting"],["sql","SQL basics"],["git","Git & reporting"]];
+const GBANK=[
+// STATISTICS
+{id:"g_st1",t:"stats",k:"mc",q:"A 95% confidence interval for average monthly sales is 410 to 450. What does that mean?",o:["About 95% of intervals built this way, over repeated samples, would contain the true average","95% of individual monthly sales fall between 410 and 450","The true average is 430 with 95% certainty","There is a 5% chance the sample mean is wrong"],e:"The interval describes the <em>method</em>, not the spread of individual sales. Spread of the data is the standard deviation, not the confidence interval."},
+{id:"g_st2",t:"stats",k:"mc",q:"What is the difference between standard deviation and standard error?",o:["Standard deviation describes the spread of the data; standard error describes the spread of an estimate such as the mean","They are the same thing","Standard error is the square of the standard deviation","Standard deviation only applies to samples"],e:"The standard error of a mean is the standard deviation divided by √n, so it shrinks as the sample grows. The standard deviation does not."},
+{id:"g_st3",t:"stats",k:"mc",q:"A test gives p = 0.03. What does that mean?",o:["If the null hypothesis were true, data this extreme would turn up about 3% of the time","There is a 3% chance the null hypothesis is true","There is a 97% chance the effect is real","The effect is large"],e:"The p-value is about the data given the null, not the probability that the null is true. It also says nothing about how large the effect is."},
+{id:"g_st4",t:"stats",k:"mc",q:"You run 20 independent tests on pure noise at the 0.05 level. About how many look significant?",o:["About 1","None","About 10","Exactly 5"],e:"20 × 0.05 = 1 false alarm on average. Run many tests and something will look significant by chance (multiple testing)."},
+{id:"g_st5",t:"stats",k:"mc",q:"Loan amounts are strongly skewed, with a few huge loans. Which summary best describes a typical loan?",o:["The median","The mean","The maximum","The sum"],e:"A few huge values pull the mean up. The median stays near the middle. Look at both for skewed money data."},
+{id:"g_st6",t:"stats",k:"mc",q:"The central limit theorem says that…",o:["Averages of many samples are roughly bell-shaped, even when the raw data are not","Raw data become normal once n is large","The mean always equals the median","Large samples remove all outliers"],e:"It is about the distribution of the <em>average</em>, which is why confidence intervals and t-tests work on non-normal data."},
+{id:"g_st7",t:"stats",k:"mc",q:"Ice cream sales and drownings both rise in summer. What is the hot weather here?",o:["A confounder","A p-value","A residual","An outlier"],e:"A confounder drives both variables, so they move together without one causing the other. Only a designed experiment, such as an A/B test, supports a causal claim."},
+{id:"g_st8",t:"stats",k:"mc",q:"What is a Type II error?",o:["Missing a real effect (a false negative)","Finding an effect that isn't there (a false alarm)","Using the wrong test","Having too many predictors"],e:"A Type I error is the false alarm. Power is the chance of avoiding a Type II error, and it rises with sample size."},
+{id:"g_st9",t:"stats",k:"fill",q:"The standard error of a mean is the standard deviation divided by the square root of what?",code:"SE = SD / sqrt(___)",a:["n","N"],e:"Divide by √n, where n is the sample size. Quadruple the sample and the standard error halves."},
+// REGRESSION
+{id:"g_rg1",t:"reg",k:"mc",q:"As a model gets more flexible, how do training error and test error behave?",o:["Training error keeps falling; test error falls, then rises (a U shape)","Both always fall","Both always rise","Test error is always lower than training error"],e:"A flexible enough model chases noise in the training data, which is overfitting. You want the model at the bottom of the test-error U."},
+{id:"g_rg2",t:"reg",k:"mc",q:"Which description fits high variance?",o:["The fitted model changes a lot if you use a different training sample","The model is too simple to capture the pattern","The data contain a lot of noise","Predictions are always too high"],e:"High variance goes with flexible models. A model that is too simple has high bias instead."},
+{id:"g_rg3",t:"reg",k:"mc",q:"What is irreducible error?",o:["Noise in the response that no model can remove","Error from leaving out predictors","Error from choosing the wrong p-value","Training error at zero flexibility"],e:"Even a perfect model of f cannot predict the random noise ε. Expected test error = variance + bias² + irreducible error."},
+{id:"g_rg4",t:"reg",k:"mc",q:"In a regression, R² = 0.64. What does that mean?",o:["The model explains 64% of the variation in the response","64% of predictions are exactly right","The slope is 0.64","The p-value is 0.64"],e:"R² is the share of variation in Y explained by the model, from 0 to 1. It never decreases when you add predictors, so use adjusted R² or test error to compare."},
+{id:"g_rg5",t:"reg",k:"mc",q:"In multiple regression, the advertising coefficient is 2.5. What does that say?",o:["Predicted sales rise by 2.5 units per one-unit rise in advertising, holding the other predictors fixed","Advertising explains 2.5% of sales","Sales are 2.5 times advertising","Advertising is statistically significant"],e:"Each coefficient is read with the other predictors held fixed. That is why it can differ from the same predictor in a simple regression."},
+{id:"g_rg6",t:"reg",k:"mc",q:"A predictor has t = 0.4 and p = 0.69 in a multiple regression. What is the reasonable reading?",o:["No evidence of a relationship once the other predictors are in the model","The predictor is strongly related to the response","The model fits badly overall","The coefficient equals 0.69"],e:"A large p-value means the data are consistent with a zero coefficient. It is not proof of no effect, but there is no evidence of one."},
+{id:"g_rg7",t:"reg",k:"mc",q:"A categorical predictor has 3 levels (A, B, C). How many dummy variables does the regression use?",o:["2, with one level as the baseline","3","1","0"],e:"With k levels you need k − 1 dummies. The left-out level is the baseline that the others are compared with."},
+{id:"g_rg8",t:"reg",k:"mc",q:"A residual plot shows a funnel: residuals spread wider as the fitted values grow. What is the problem?",o:["Non-constant variance (heteroscedasticity)","Collinearity","A single outlier","Non-linearity"],e:"Try transforming the response, for example with a log. A curve in the residual plot would point to non-linearity instead."},
+{id:"g_rg9",t:"reg",k:"mc",q:"Two predictors are almost perfectly correlated. What happens to their coefficient standard errors?",o:["They inflate, so each coefficient looks very uncertain","They shrink","They become zero","Nothing changes"],e:"This is collinearity. Check the variance inflation factor (VIF); 5 to 10 or more is a warning sign."},
+{id:"g_rg10",t:"reg",k:"mc",q:"What does an interaction term X1 × X2 allow?",o:["The effect of X1 to depend on the level of X2","Predictors to be dropped automatically","The model to be non-linear in its coefficients","Standard errors to shrink"],e:"Example: the effect of advertising on sales can differ between branches. Keep the main effects when you keep the interaction (the hierarchical principle)."},
+{id:"g_rg11",t:"reg",k:"fill",q:"Which statistic tests whether at least one predictor is useful in a multiple regression?",code:"The ___-statistic",a:["F","f"],e:"Check the F-statistic before reading the individual p-values. With many predictors, some individual p-values will look small by chance."},
+// CLASSIFICATION
+{id:"g_cl1",t:"cls",k:"mc",q:"Why is plain linear regression a poor choice for a default / no-default outcome?",o:["It can predict probabilities below 0 or above 1","It cannot use numeric predictors","It works with only two predictors","It always overfits"],e:"Logistic regression squeezes predictions between 0 and 1 with an S-shaped curve."},
+{id:"g_cl2",t:"cls",k:"mc",q:"Logistic regression is a straight line on which scale?",o:["The log-odds (logit)","Raw probability","Squared probability","Percentage points"],e:"log(p / (1 − p)) is linear in the predictors. Exponentiating a coefficient gives the odds ratio."},
+{id:"g_cl3",t:"cls",k:"mc",q:"The odds of default are 0.25. What is the probability of default?",o:["0.20","0.25","0.75","0.50"],e:"p = odds / (1 + odds) = 0.25 / 1.25 = 0.20. Odds of 0.25 means 1 default for every 4 non-defaults."},
+{id:"g_cl4",t:"cls",k:"mc",q:"A logistic coefficient for income is −0.69. What is the odds ratio for a one-unit rise in income?",o:["About 0.5, so the odds of default halve","−0.69","About 2.0","About 0.31"],e:"The odds ratio is e raised to the coefficient: e^(−0.69) ≈ 0.50. A coefficient below zero means an odds ratio below 1."},
+{id:"g_cl5",t:"cls",k:"mc",q:"In the book's credit-card example, students look riskier on their own but safer once balance is included. What is this called?",o:["Confounding","Overfitting","Heteroscedasticity","Regularization"],e:"Students tend to carry higher balances. Once balance is in the model, the student coefficient changes sign."},
+{id:"g_cl6",t:"cls",k:"mc",q:"You lower the classification threshold from 0.5 to 0.2. What usually happens?",o:["More real defaulters are caught, but more good customers are flagged","Both kinds of error fall","Fewer defaulters are caught","The model's coefficients change"],e:"The threshold is a business choice, not part of the model. It trades one kind of error for the other."},
+{id:"g_cl7",t:"cls",k:"mc",q:"What is sensitivity?",o:["The share of real positives the model catches","The share of real negatives it clears","The share of flagged cases that are real positives","The overall accuracy"],e:"Sensitivity is the true positive rate. Specificity is the share of real negatives correctly cleared."},
+{id:"g_cl8",t:"cls",k:"mc",q:"An ROC curve plots…",o:["True positive rate against false positive rate across all thresholds","Precision against recall","Accuracy against sample size","Error against flexibility"],e:"The area under it (AUC) is 0.5 for random ranking and 1 for perfect ranking."},
+{id:"g_cl9",t:"cls",k:"mc",q:"When is LDA often preferred over logistic regression?",o:["Small samples, well-separated classes, or more than two classes","When all predictors are categorical","When you need odds ratios","When you have millions of rows"],e:"Logistic regression estimates can be unstable when classes are well separated. LDA also handles more than two classes naturally."},
+{id:"g_cl10",t:"cls",k:"mc",q:"K-nearest neighbours with K = 1 is…",o:["Very flexible and prone to overfitting","Very smooth and prone to underfitting","The same as linear regression","Always the Bayes classifier"],e:"With K = 1 each point is classified by its single closest neighbour, so the boundary follows every bit of noise. Larger K gives a smoother boundary."},
+// VALIDATION & REGULARIZATION
+{id:"g_vl1",t:"val",k:"mc",q:"Why is training error a poor estimate of future error?",o:["The model was fitted to that very data, so it looks better than it will on new data","Training data are always too small","It ignores the response","It is always negative"],e:"Judge a model on data it has not seen: a validation set, cross-validation, or a final test set."},
+{id:"g_vl2",t:"val",k:"mc",q:"Which resampling choice is the usual compromise between bias and variance?",o:["k-fold cross-validation with k = 5 or 10","Leave-one-out cross-validation","One single validation split","Training error"],e:"Leave-one-out has low bias but is costly and noisy. A single split depends heavily on the random split."},
+{id:"g_vl3",t:"val",k:"mc",q:"In 5-fold cross-validation, how many times is the model trained?",o:["5","1","50","Once per row"],e:"Each fold takes one turn as the held-out part while the other four train the model. You then average the five errors."},
+{id:"g_vl4",t:"val",k:"mc",q:"You standardise the whole dataset first, then run cross-validation. What is the problem?",o:["Leakage: information from the held-out fold influenced the scaling","No problem","The folds become unequal","The model will underfit"],e:"Any step that learns from the data (scaling, feature selection) must happen inside each training fold, for example with a scikit-learn Pipeline."},
+{id:"g_vl5",t:"val",k:"mc",q:"What does the bootstrap do?",o:["Resamples your data with replacement to estimate the uncertainty of a statistic","Splits the data into folds","Removes outliers","Adds new rows from another source"],e:"The spread of the statistic across many resamples estimates its standard error, even when no formula exists."},
+{id:"g_vl6",t:"val",k:"mc",q:"Ridge or lasso: which can set coefficients to exactly zero?",o:["The lasso","Ridge","Both","Neither"],e:"That makes the lasso a variable-selection tool and gives a sparse model. Ridge only shrinks coefficients toward zero."},
+{id:"g_vl7",t:"val",k:"mc",q:"What does raising the penalty λ in ridge or lasso do?",o:["Shrinks coefficients more: more bias, less variance","Fits the training data better","Removes the need for cross-validation","Has no effect on bias"],e:"λ = 0 is plain least squares. A very large λ shrinks everything toward zero."},
+{id:"g_vl8",t:"val",k:"mc",q:"How should λ be chosen?",o:["By cross-validation","By maximising training R²","By always using λ = 1","By the p-values"],e:"In scikit-learn, RidgeCV and LassoCV do this for you."},
+{id:"g_vl9",t:"val",k:"mc",q:"Why standardise predictors before ridge or lasso?",o:["The penalty depends on each predictor's scale, so unscaled columns are penalised unevenly","It forces coefficients to zero","Plain least squares requires it","It removes outliers"],e:"A predictor measured in millions would need a tiny coefficient and escape the penalty. Standardising puts all predictors on one footing."},
+{id:"g_vl10",t:"val",k:"mc",q:"You have 200 predictors and 150 rows, and training R² is 1.0. What should you trust?",o:["Test or cross-validated error only","The training R²","The p-values","The number of predictors"],e:"When predictors outnumber rows, least squares fits the training data perfectly and predicts new data badly. Training measures become meaningless."},
+{id:"g_vl11",t:"val",k:"mc",q:"Which should NOT be used to compare models with different numbers of predictors?",o:["Training R²","Adjusted R²","BIC","Cross-validated error"],e:"Training R² always rises when you add predictors, so it always favours the biggest model."},
+// TREES & ENSEMBLES
+{id:"g_tr1",t:"tree",k:"mc",q:"What does a classification tree predict in a leaf?",o:["The most common class among the training rows in that leaf","The average of the response","The class at the root","The split value"],e:"A regression tree predicts the average response in the leaf instead."},
+{id:"g_tr2",t:"tree",k:"mc",q:"Why do deep, unpruned trees do badly on new data?",o:["They overfit the training data","They underfit it","They ignore predictors","They need scaled inputs"],e:"Pruning back a large tree, with the strength chosen by cross-validation, controls this."},
+{id:"g_tr3",t:"tree",k:"mc",q:"Bagging mainly reduces…",o:["Variance","Bias only","Training time","The number of predictors"],e:"Averaging many trees fitted to bootstrap samples smooths out the instability of a single tree."},
+{id:"g_tr4",t:"tree",k:"mc",q:"What makes a random forest different from bagging?",o:["Each split may only consider a random subset of the predictors","It uses a single tree","It uses boosting","It fits linear models in the leaves"],e:"This makes the trees less alike, so averaging them reduces variance further."},
+{id:"g_tr5",t:"tree",k:"mc",q:"What is out-of-bag (OOB) error?",o:["An error estimate from the rows each tree did not see in its bootstrap sample","Training error","The error of the last tree","A measure of tree depth"],e:"It acts like a free test-error estimate without a separate validation set."},
+{id:"g_tr6",t:"tree",k:"mc",q:"In boosting, each new small tree is fitted to…",o:["What the earlier trees got wrong (the residuals)","A fresh random sample only","The same target as the first tree","The predictors only"],e:"Trees are grown one after another, and each is added with a small step size."},
+{id:"g_tr7",t:"tree",k:"mc",q:"Which boosting setting controls how much each tree contributes?",o:["Shrinkage (the learning rate)","The number of folds","The Gini index","OOB error"],e:"The other main settings are the number of trees and the tree depth. Tune all three with cross-validation."},
+{id:"g_tr8",t:"tree",k:"mc",q:"What is the main price of random forests and boosting compared with one tree?",o:["Less interpretability","Lower accuracy","They cannot handle numeric data","They need more predictors"],e:"Variable importance plots help a little, but you lose the readable set of rules."},
+{id:"g_tr9",t:"tree",k:"fill",q:"Which index is commonly used to measure how mixed the classes are in a classification-tree node?",code:"The ___ index",a:["Gini","gini"],e:"The Gini index is small when a node is dominated by one class. Entropy is an alternative."},
+// METRICS FOR RARE EVENTS
+{id:"g_ev1",t:"eval",k:"mc",q:"2% of loans default. A model predicts “no default” for every loan. What is its accuracy?",o:["98%, yet it is useless","2%","50%","Undefined"],e:"With rare events, accuracy rewards doing nothing. Use precision, recall and PR-AUC instead."},
+{id:"g_ev2",t:"eval",k:"mc",q:"What does precision answer?",o:["Of the loans I flagged, how many really defaulted?","Of all real defaults, how many did I flag?","How many loans are there?","How well are the scores calibrated?"],e:"Precision matters when a false alarm is costly, such as when each flagged loan needs a manual review."},
+{id:"g_ev3",t:"eval",k:"mc",q:"What does recall answer?",o:["Of all real defaults, how many did I flag?","Of the loans I flagged, how many defaulted?","What share of loans were approved?","How fast is the model?"],e:"Recall is the same as sensitivity. It matters when missing a default is costly."},
+{id:"g_ev4",t:"eval",k:"mc",q:"With rare defaults, which score is usually more informative than ROC-AUC?",o:["PR-AUC (area under the precision-recall curve)","Accuracy","R²","Adjusted R²"],e:"ROC-AUC can look good even when the model flags many false alarms, because there are so many true negatives."},
+{id:"g_ev5",t:"eval",k:"mc",q:"In credit scoring, the Gini coefficient equals…",o:["2 × AUC − 1","AUC squared","AUC ÷ 2","1 − AUC"],e:"An AUC of 0.5 gives a Gini of 0, and a perfect AUC of 1 gives a Gini of 1."},
+{id:"g_ev6",t:"eval",k:"mc",q:"What does calibration mean?",o:["When the model says 5%, about 5% of those loans actually default","The model ranks defaulters above non-defaulters","The model has no bias","Predictions are rounded"],e:"It matters when you use the probability itself, for example in pricing or provisions, not just the ranking."},
+{id:"g_ev7",t:"eval",k:"mc",q:"You oversample the defaults first and then split into train and test. What goes wrong?",o:["Duplicated rows land in both sets, so the test score is inflated","Nothing goes wrong","The base rate drops","The F1 score breaks"],e:"Split first. Resample only inside the training folds. Never touch the test data."},
+{id:"g_ev8",t:"eval",k:"mc",q:"How should you choose the decision threshold for a default model?",o:["From the relative cost of each kind of error","Always 0.5","Always the base rate","The value that maximises training accuracy"],e:"A missed default usually costs far more than wrongly declining a good customer, so the best threshold is usually well below 0.5."},
+{id:"g_ev9",t:"eval",k:"mc",q:"What is a sensible baseline for a classifier when 3% of loans default?",o:["Predict the 3% base rate for everyone","Predict zero for everyone, then report accuracy","A random forest","A model with 100% accuracy"],e:"Any model must beat this trivial baseline on a rare-event metric to add value."},
+// CREDIT-RISK TERMS
+{id:"g_cr1",t:"credit",k:"mc",q:"What is the expected-loss formula?",o:["PD × LGD × EAD","PD + LGD + EAD","PD ÷ LGD","LGD × EAD only"],e:"Probability of default × loss given default × exposure at default."},
+{id:"g_cr2",t:"credit",k:"fill",q:"PD is 2%, LGD is 50% and EAD is 4,000,000. What is the expected loss?",code:"EL = 0.02 × 0.5 × 4000000 = ___",a:["40000","40,000"],e:"0.02 × 0.5 = 0.01, and 0.01 × 4,000,000 = 40,000."},
+{id:"g_cr3",t:"credit",k:"mc",q:"What does LGD measure?",o:["Loss given default: the share of the exposure lost after recoveries","The likelihood of getting delinquent","Loan growth deviation","Lifetime gross debt"],e:"If you recover 55% of a defaulted loan, LGD is 45%."},
+{id:"g_cr4",t:"credit",k:"mc",q:"What is EAD?",o:["The amount owed at the moment of default","The expected annual default rate","The average days overdue","The estimated depreciation of assets"],e:"For a credit line it includes the part of the limit the borrower is expected to have drawn by the time they default."},
+{id:"g_cr5",t:"credit",k:"mc",q:"A loan is 95 days past due. How is it commonly classed?",o:["Non-performing (90 or more days past due)","Performing","Automatically written off","Stage 1"],e:"90 days past due is a common threshold for default or non-performing status, but definitions vary by lender and regulator."},
+{id:"g_cr6",t:"credit",k:"mc",q:"What is the weight of evidence (WoE) for a bin of a variable?",o:["The log of the ratio of good to bad customers in that bin","The default rate in the bin","The bin's share of the portfolio","The p-value of the bin"],e:"Sign conventions differ by textbook (good/bad or bad/good), so always check which one a document uses."},
+{id:"g_cr7",t:"credit",k:"mc",q:"A variable has an information value (IV) of 0.8. What should you suspect first?",o:["Leakage, or a variable that is too good to be true","An excellent, clean predictor","A useless variable","Missing values"],e:"Above about 0.5 is suspiciously strong. Check whether the variable is only known after the default, such as a collections status."},
+{id:"g_cr8",t:"credit",k:"mc",q:"Vintage analysis groups loans by…",o:["Issue month or year, then follows each group over time","Loan size only","Borrower age","Interest rate"],e:"It shows whether newer vintages go bad faster or slower than older ones at the same age."},
+{id:"g_cr9",t:"credit",k:"mc",q:"Under IFRS 9, a Stage 2 loan carries…",o:["Lifetime expected credit loss","12-month expected credit loss","No provision","Only losses already incurred"],e:"Stage 1 carries 12-month expected loss. Stage 2 (credit risk has risen significantly) and Stage 3 (credit-impaired) carry lifetime expected loss."},
+{id:"g_cr10",t:"credit",k:"mc",q:"How does IFRS 9 expected credit loss differ from the old incurred-loss approach?",o:["It provides for expected losses before a default event happens","It provides only after a default","It ignores forecasts","It uses only days past due"],e:"The old approach waited for evidence of loss. Expected credit loss looks ahead."},
+// FINANCE RATIOS
+{id:"g_fn1",t:"fin",k:"mc",q:"What is the cash conversion cycle formula?",o:["DIO + DSO − DPO","DIO − DSO + DPO","DSO + DPO − DIO","DIO + DSO + DPO"],e:"Days of inventory plus days of sales outstanding, minus days of payables outstanding."},
+{id:"g_fn2",t:"fin",k:"mc",q:"DIO is 90 days, DSO is 60 and DPO is 45. What is the cash conversion cycle?",o:["105 days","195 days","75 days","15 days"],e:"90 + 60 − 45 = 105 days. The firm funds 105 days of operations itself."},
+{id:"g_fn3",t:"fin",k:"mc",q:"Which change shortens the cash conversion cycle?",o:["Collecting from customers faster","Holding more inventory","Paying suppliers sooner","Offering customers longer credit terms"],e:"Lower DSO or DIO, or higher DPO, shortens it. Paying suppliers later helps cash but may cost you goodwill or discounts."},
+{id:"g_fn4",t:"fin",k:"mc",q:"How is days sales outstanding (DSO) calculated?",o:["Receivables ÷ revenue × days in the period","Inventory ÷ COGS × days","Payables ÷ COGS × days","Revenue ÷ receivables"],e:"DIO and DPO use cost of goods sold instead of revenue."},
+{id:"g_fn5",t:"fin",k:"mc",q:"A firm reports a healthy profit but is short of cash. What is a common reason?",o:["Credit sales have not been collected yet","Depreciation","Negative taxes","Understated revenue"],e:"Profit is recorded when the sale is made. Cash arrives when the customer pays."},
+{id:"g_fn6",t:"fin",k:"mc",q:"What is the current ratio?",o:["Current assets ÷ current liabilities","Debt ÷ equity","Net profit ÷ revenue","Revenue ÷ total assets"],e:"It measures whether the firm can pay its short-term bills. Below 1 is a warning."},
+{id:"g_fn7",t:"fin",k:"mc",q:"What is net margin?",o:["Net profit ÷ revenue","Net profit ÷ equity","Gross profit ÷ assets","Revenue ÷ costs"],e:"Net profit ÷ equity is return on equity (ROE)."},
+{id:"g_fn8",t:"fin",k:"mc",q:"A firm has a debt-to-equity ratio of 3.0. What does that mean?",o:["It funds itself with 3 units of debt for every 1 unit of equity","Equity is three times its debt","Profit is three times revenue","Liquidity is three times higher than average"],e:"It is a leverage ratio. Higher means more reliance on borrowing and more risk."},
+// TIME SERIES
+{id:"g_ts1",t:"ts",k:"mc",q:"What is a seasonal naive forecast?",o:["Predict the value from the same period in the last cycle, such as the same month last year","Predict the last observed value","Predict the overall average","Predict zero"],e:"It is the first baseline to beat for monthly data with a yearly pattern."},
+{id:"g_ts2",t:"ts",k:"mc",q:"Why must you never shuffle rows before validating a forecast?",o:["Shuffling lets the model see the future, which is leakage","Shuffling slows down training","Time series cannot be shuffled in pandas","It breaks missing values"],e:"Always train on the past and test on the future."},
+{id:"g_ts3",t:"ts",k:"mc",q:"What is rolling-origin validation?",o:["Train up to a date, forecast the next block, move the date forward, repeat","One random split","K-fold with random folds","Train on the future to predict the past"],e:"It mimics real forecasting: you only ever know the past at each forecast date."},
+{id:"g_ts4",t:"ts",k:"mc",q:"When does MAPE break down?",o:["When actual values are zero or near zero","When the series is long","When there is seasonality","When forecasts are biased"],e:"MAPE divides by the actual value. MAE or RMSE avoid that problem."},
+{id:"g_ts5",t:"ts",k:"mc",q:"What is a lag feature?",o:["Last month's sales used as a column to predict this month","The average of all sales","A random number column","The date column"],e:"With pandas: df['lag1'] = df['sales'].shift(1). Rolling means and calendar columns are the other common features."},
+{id:"g_ts6",t:"ts",k:"mc",q:"What is seasonality?",o:["A pattern that repeats at a fixed interval, such as monthly peaks","A long-run rise or fall","Random noise","A one-off event"],e:"A series is often described as trend plus seasonality plus noise."},
+{id:"g_ts7",t:"ts",k:"mc",q:"Your forecasting model cannot beat the seasonal naive baseline. What does that tell you?",o:["It adds no value over a trivial rule","It is excellent","It is biased","It needs more lags"],e:"Always report your model against simple baselines."},
+{id:"g_ts8",t:"ts",k:"fill",q:"Create a column holding last month's sales.",code:"df['lag1'] = df['sales'].___(1)",a:["shift"],e:"<code>shift(1)</code> moves values down one row, so each row sees the previous row's value."},
+// SQL BASICS
+{id:"g_sq1",t:"sql",k:"mc",q:"What is the difference between COUNT(*) and COUNT(paid_date)?",o:["COUNT(*) counts all rows; COUNT(paid_date) skips rows where paid_date is NULL","They are identical","COUNT(*) skips NULLs","COUNT(paid_date) counts distinct dates"],e:"COUNT(*) − COUNT(paid_date) gives the number of unpaid loans."},
+{id:"g_sq2",t:"sql",k:"mc",q:"Which query finds loans with no payment date?",o:["WHERE paid_date IS NULL","WHERE paid_date = NULL","WHERE paid_date == NULL","WHERE NOT paid_date"],e:"NULL means unknown, and nothing equals unknown, not even another NULL. Use IS NULL."},
+{id:"g_sq3",t:"sql",k:"mc",q:"What is the difference between WHERE and HAVING?",o:["WHERE filters rows before grouping; HAVING filters groups after aggregating","They are interchangeable","HAVING runs before GROUP BY","WHERE can use aggregates and HAVING cannot"],e:"To keep only customers whose total revenue exceeds a limit, you need HAVING SUM(...) > limit."},
+{id:"g_sq4",t:"sql",k:"mc",q:"Which pattern finds customers who never placed an order?",o:["customers LEFT JOIN orders, then WHERE orders.order_id IS NULL","customers INNER JOIN orders","orders LEFT JOIN customers","UNION of both tables"],e:"A left join keeps every customer. Customers with no match get NULLs in the order columns."},
+{id:"g_sq5",t:"sql",k:"mc",q:"What does an INNER JOIN return?",o:["Only rows that match in both tables","All rows of the left table","All rows of both tables","Rows that have no match"],e:"Switching from LEFT to INNER silently drops customers with no orders."},
+{id:"g_sq6",t:"sql",k:"fill",q:"Show only cities with more than 5 customers.",code:"SELECT city, COUNT(*) FROM customers\nGROUP BY city\n___ COUNT(*) > 5;",a:["HAVING","having"],e:"Conditions on aggregates go in HAVING, after GROUP BY."},
+{id:"g_sq7",t:"sql",k:"mc",q:"A LEFT JOIN returns more rows than the left table has. What is the most likely reason?",o:["The right table has several matching rows for some keys","The left table has NULLs","The join is actually inner","The result is sorted"],e:"Check whether the join key is unique in the right table. The same check applies to pandas merges."},
+{id:"g_sq8",t:"sql",k:"mc",q:"What is COALESCE(SUM(amount), 0) used for?",o:["Replacing a NULL total with 0","Adding the sum twice","Speeding up the sum","Rounding the sum"],e:"A customer with no orders has no rows to sum, so SUM returns NULL. COALESCE turns that into 0."},
+// GIT & REPORTING
+{id:"g_gt1",t:"git",k:"mc",q:"Which command saves a snapshot of your staged changes with a message?",o:["git commit -m 'message'","git push","git add","git status"],e:"The usual order is git add, then git commit, then git push."},
+{id:"g_gt2",t:"git",k:"mc",q:"What does git push do?",o:["Sends your commits to the remote repository, such as GitHub","Saves a snapshot on your computer","Downloads other people's changes","Shows the history"],e:"Commits stay on your own computer until you push them."},
+{id:"g_gt3",t:"git",k:"mc",q:"Which of these belongs in .gitignore?",o:["Private or very large data files and secrets","The README","Your analysis code","requirements.txt"],e:"Passwords, keys and company data should never be committed, because they stay in the history even if you delete the file later."},
+{id:"g_gt4",t:"git",k:"mc",q:"Why fix random seeds in a project?",o:["So someone else can rerun it and get the same results","To make training faster","To remove outliers","To reduce bias"],e:"Reproducibility is part of what a reviewer checks."},
+{id:"g_gt5",t:"git",k:"mc",q:"How should a one-page summary for a manager open?",o:["With the question and the answer in one sentence","With every cleaning step","With the full code","With the model's mathematics"],e:"Order: the question, the answer, three pieces of evidence, the recommendation, the main risk."},
+{id:"g_gt6",t:"git",k:"mc",q:"What makes a good chart title?",o:["It states the finding","It says “Chart 1”","It names the plotting library","It is left empty"],e:"Example: “Default rate doubles for loans above 5 million”, not “Default rate by loan size”."}
+];
+GBANK.forEach(c=>{c.g=1;c.lv=1});
+BANK.push(...GBANK);
+Object.assign(TNAME,Object.fromEntries(TOPICS.concat(GTOPICS)));
 const GAP=[0,1,2,4,8,16];
 const KEY="pandas-pocket-drills-v1";
 const $=s=>document.querySelector(s);
@@ -313,7 +432,7 @@ const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Str
 const today=()=>dkey(new Date());
 const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const blank=()=>({v:1,cards:{},days:{},len:12,lvl:1,at:0,tests:[]});
+const blank=()=>({v:1,cards:{},days:{},len:12,lvl:1,at:0,tests:[],deck:"py"});
 let S=blank(),storeOK=true;
 function load(raw){const p=JSON.parse(raw);if(!p||typeof p!=="object"||!p.cards||!p.days)throw new Error("bad");return Object.assign(blank(),p)}
 try{const raw=localStorage.getItem(KEY);if(raw)S=load(raw)}catch(e){storeOK=false}
@@ -321,11 +440,12 @@ function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* ---------- home ---------- */
-const inLvl=c=>c.lv<=S.lvl;
+const inLvl=c=>S.deck==="guide"?!!c.g:(!c.g&&c.lv<=S.lvl);
+const tops=()=>S.deck==="guide"?GTOPICS:TOPICS;
 function streak(){let n=0;const d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]&&S.days[dkey(d)].n>0){n++;d.setDate(d.getDate()-1)}return n}
 function mastOf(cs){if(!cs.length)return 0;const s=cs.reduce((a,c)=>a+(S.cards[c.id]?S.cards[c.id].b:0),0);return Math.round(100*s/(cs.length*5))}
 const mastery=t=>mastOf(BANK.filter(c=>c.t===t&&inLvl(c)));
-const lvlMastery=l=>mastOf(BANK.filter(c=>c.lv===l));
+const lvlMastery=l=>mastOf(BANK.filter(c=>c.lv===l&&!c.g));
 function dueCount(){const td=today();return BANK.filter(c=>inLvl(c)&&S.cards[c.id]&&S.cards[c.id].d<=td).length}
 function home(){
   view="home";testMode=false;
@@ -334,26 +454,30 @@ function home(){
   const doneToday=S.days[td]?S.days[td].n:0;
   const cur=lvlMastery(S.lvl),ready=S.lvl<3&&cur>=80;
   app.innerHTML=`
-  <h1>Pandas pocket drills</h1>
+  <h1>${S.deck==="guide"?"Study-guide drills":"Pandas pocket drills"}</h1>
   <p class="mut" style="margin:0">A short daily set for commutes and coffee breaks. Works offline. Mistakes come back sooner; things you know come back later.</p>
+  <div class="seg two" role="group" aria-label="Deck">
+    <button data-deck="py" aria-pressed="${S.deck!=="guide"}"><span>Pandas &amp; Python</span></button>
+    <button data-deck="guide" aria-pressed="${S.deck==="guide"}"><span>Study guide</span></button>
+  </div>
   <div class="hero">
     <div class="big">${st}</div>
     <div><strong>day${st===1?"":"s"} in a row</strong><div class="mut">${doneToday?`${doneToday} answered today`:"Nothing yet today"} · ${due} due · ${fresh} new</div><div class="strip" aria-label="Last 14 days">${strip.join("")}</div></div>
   </div>
-  <div class="seg" role="group" aria-label="Difficulty level">
+  ${S.deck==="guide"?"":`<div class="seg" role="group" aria-label="Difficulty level">
     ${LEVELS.map(([l,n])=>`<button data-lvl="${l}" aria-pressed="${S.lvl===l}"><span>${n}</span><small>${lvlMastery(l)}%</small></button>`).join("")}
-  </div>
-  ${ready?`<p class="tip">You've mastered ${cur}% of ${LNAME[S.lvl]}. Ready to try <button class="inl" data-lvl="${S.lvl+1}">${LNAME[S.lvl+1]}</button>?</p>`:""}
+  </div>`}
+  ${ready&&S.deck!=="guide"?`<p class="tip">You've mastered ${cur}% of ${LNAME[S.lvl]}. Ready to try <button class="inl" data-lvl="${S.lvl+1}">${LNAME[S.lvl+1]}</button>?</p>`:""}
   <div class="lens" role="group" aria-label="Session length">
     ${[[8,"≈ 8 min"],[12,"≈ 12 min"],[18,"≈ 18 min"]].map(([n,l])=>`<button data-len="${n}" aria-pressed="${S.len===n}">${n} · ${l}</button>`).join("")}
   </div>
   <button class="btn" id="go">${doneToday?"Another round":"Start today's session"}</button>
   <h2>Practice test</h2>
-  <p class="mut" style="margin:0 0 10px">${TEST_LEN} mixed questions across all topics up to ${LNAME[S.lvl]}. No hints and no feedback until the end, then a score by topic.${lastTest()}</p>
+  <p class="mut" style="margin:0 0 10px">${TEST_LEN} mixed questions across ${S.deck==="guide"?"the study-guide topics":"all topics up to "+LNAME[S.lvl]}. No hints and no feedback until the end, then a score by topic.${lastTest()}</p>
   <button class="btn ghost" id="test">Take a practice test</button>
   <h2>Practise one topic</h2>
-  <ul class="topics">${TOPICS.map(([k,n])=>{const m=mastery(k);return `<li><button data-topic="${k}"><span>${n}</span><span class="pct">${m}% mastered</span><span class="bar"><b style="width:${m}%"></b></span></button></li>`}).join("")}</ul>
-  <p class="mut" style="margin-top:10px">Topic mastery counts every exercise up to ${LNAME[S.lvl]}. Lower levels keep coming back for review.</p>
+  <ul class="topics">${tops().map(([k,n])=>{const m=mastery(k);return `<li><button data-topic="${k}"><span>${n}</span><span class="pct">${m}% mastered</span><span class="bar"><b style="width:${m}%"></b></span></button></li>`}).join("")}</ul>
+  <p class="mut" style="margin-top:10px">${S.deck==="guide"?"Topic mastery counts every question in this deck. Missed questions come back sooner.":`Topic mastery counts every exercise up to ${LNAME[S.lvl]}. Lower levels keep coming back for review.`}</p>
   <div class="foot"><span class="mut">${storeOK?"Progress saved on this phone":"This browser isn't saving progress – back up often"} · v${APP_VERSION}</span>
   <span><button class="link" id="backup">Back up / restore</button> · <button class="link" id="reset">Reset</button></span></div>
   <div id="panel"></div>`;
@@ -366,7 +490,7 @@ function pick(len,tp){
   const due=pool.filter(c=>S.cards[c.id]&&S.cards[c.id].d<=td).sort((a,b)=>S.cards[a.id].b-S.cards[b.id].b||(S.cards[a.id].d<S.cards[b.id].d?-1:1));
   let fresh=pool.filter(c=>!S.cards[c.id]);
   const pos={};fresh.forEach(c=>{const k=c.lv+c.t;pos[k]=(pos[k]||0)+1;c._r=pos[k]});
-  const ord=Object.fromEntries(TOPICS.map(([k],i)=>[k,i]));
+  const ord=Object.fromEntries(TOPICS.concat(GTOPICS).map(([k],i)=>[k,i]));
   // current level first, then lower levels; within that, round-robin across topics
   fresh.sort((a,b)=>(a.lv===S.lvl?0:1)-(b.lv===S.lvl?0:1)||b.lv-a.lv||a._r-b._r||ord[a.t]-ord[b.t]);
   const nNew=Math.min(fresh.length,Math.max(3,len-due.length));
@@ -401,20 +525,20 @@ function show(){
 }
 /* ---------- practice test ---------- */
 const TEST_LEN=20;
-function lastTest(){const t=S.tests||[];if(!t.length)return"";const l=t[t.length-1],b=Math.max(...t.map(x=>Math.round(100*x.s/x.n)));return` Last: ${l.s}/${l.n} on ${l.d} · best ${b}%.`}
+function lastTest(){const t=(S.tests||[]).filter(x=>(x.deck||"py")===S.deck);if(!t.length)return"";const l=t[t.length-1],b=Math.max(...t.map(x=>Math.round(100*x.s/x.n)));return` Last: ${l.s}/${l.n} on ${l.d} · best ${b}%.`}
 function pickTest(n){
   const pool=BANK.filter(inLvl),by={};
-  TOPICS.forEach(([k])=>{by[k]=shuffle(pool.filter(c=>c.t===k))});
+  tops().forEach(([k])=>{by[k]=shuffle(pool.filter(c=>c.t===k))});
   const out=[];let more=true;
-  while(out.length<n&&more){more=false;for(const k of shuffle(TOPICS.map(x=>x[0]))){if(by[k].length&&out.length<n){out.push(by[k].pop());more=true}}}
+  while(out.length<n&&more){more=false;for(const k of shuffle(tops().map(x=>x[0]))){if(by[k].length&&out.length<n){out.push(by[k].pop());more=true}}}
   return shuffle(out);
 }
 function startTest(){testMode=true;topic=null;Q=pickTest(TEST_LEN);qi=0;score=0;retried=new Set();missed=[];tres=[];testStart=Date.now();view="ex";show()}
 function testSummary(){
   view="sum";const total=Q.length,sec=Math.round((Date.now()-testStart)/1000),by={};
   tres.forEach(r=>{const b=by[r.c.t]=by[r.c.t]||[0,0];b[1]++;if(r.ok)b[0]++});
-  const prev=(S.tests||[]).slice(-1)[0];
-  S.tests=(S.tests||[]).concat({d:today(),s:score,n:total,sec,by}).slice(-30);save();
+  const prev=(S.tests||[]).filter(x=>(x.deck||"py")===S.deck).slice(-1)[0];
+  S.tests=(S.tests||[]).concat({d:today(),s:score,n:total,sec,by,deck:S.deck}).slice(-30);save();
   const pct=Math.round(100*score/total),wrong=tres.filter(r=>!r.ok).map(r=>r.c);
   const rows=Object.entries(by).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
   const cmp=prev?` · last time ${Math.round(100*prev.s/prev.n)}%`:"";
@@ -476,6 +600,7 @@ function backupPanel(){
 /* ---------- events ---------- */
 app.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.deck){S.deck=t.dataset.deck==="guide"?"guide":"py";save();home();return}
   if(t.dataset.lvl){S.lvl=+t.dataset.lvl;save();home();return}
   if(t.dataset.len){S.len=+t.dataset.len;save();home();return}
   if(t.id==="go"){start(null);return}
