@@ -23,6 +23,7 @@ Data is stored in the browser's `localStorage` on the device. There's no account
 | `sw.js` | The service worker: loads the page from the network first, falls back to the cache when offline. |
 | `icon.svg`, `make-icons.cjs` | App icon, and the script that renders it to the 192 and 512 px PNGs. |
 | `test/flow.mjs` | Automated checks: date logic plus a full first-time-user run on a phone-sized screen. |
+| `test/offline.mjs` | Opens offline, and leaves the offline copies of the other apps on the same address alone. |
 
 Commands, run from the repo root:
 
@@ -32,6 +33,7 @@ node apps/lately/build.mjs
 
 ```bash
 node apps/lately/test/flow.mjs
+node apps/lately/test/offline.mjs
 ```
 
 ```bash
